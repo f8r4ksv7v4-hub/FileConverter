@@ -113,6 +113,13 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 更新记录
 
+#### v3.9（2026-12-09）
+- **依赖缺失提醒升级为启动弹窗**：启动检测发现依赖未就绪时直接弹窗列出缺失项，可「一键安装」自动补齐；缺 Homebrew 时额外提供官网入口；每个进程只提醒一次，主窗口横幅继续常驻显示状态
+- **依赖安装接入 Homebrew 镜像源**（官方 / 中科大，仅提供预编译包的源只用于 bottle），官方源下载停滞或失败时自动切换到镜像；可在设置面板固定使用某个源
+- **Homebrew 未安装改为引导式处理**：横幅给出官网入口与可复制的官方安装命令，由你自行在终端确认执行，应用不代跑安装脚本
+- **LibreOffice 检测改为三级探测**（LaunchServices 注册信息 → 常见安装路径与 PATH → 限时 Spotlight 兜底），装在非默认位置也能识别，并带结果缓存避免反复扫描
+- 依赖安装各项独立处理：单项失败不再中断其他项，失败原因写入日志
+
 #### v3.8（2026-12-09）
 - 定位「闲置后按住 Shift 拖文件唤不出轮盘」的**真正根因**：ad-hoc 签名每次构建都会改变 `cdhash`，系统 TCC 库中旧的「输入监控」记录与新签名不匹配（系统日志 `Failed to match existing code requirement ... kTCCServiceListenEvent`），于是事件监听可以创建成功、状态也显示已启用，但系统**不再向它派发任何事件**
 - 新增**输入监控权限一致性自检**：当事件监听在位却长期收不到任何事件，且其他来源（轮询 / 后台快照 / 事件流水账）确实读到了真实键鼠输入时，明确提示用户重新勾选「输入监控」并重启 App，并可直接跳转对应设置面板
@@ -336,7 +343,9 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 
 | 版本 | 安装包 | 平台 | 大小 | 下载直链 |
 | --- | --- | --- | --- | --- |
-| **3.7**（推荐） | `FileConverter-3.7-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.7/FileConverter-3.7-macOS.zip) |
+| **3.9**（推荐） | `FileConverter-3.9-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
+| 3.8 | `FileConverter-3.8-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
+| 3.7 | `FileConverter-3.7-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.7/FileConverter-3.7-macOS.zip) |
 | 3.4 | `FileConverter-3.4-macOS.zip` | macOS | 约 2.9 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.4/FileConverter-3.4-macOS.zip) |
 | 3.3 | `FileConverter-3.3-macOS.zip` | macOS | 约 2.9 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.3/FileConverter-3.3-macOS.zip) |
 | 2.0 | `FileConverter-2.0-windows.exe` | Windows | 约 170 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v2.0-windows/FileConverter-2.0-windows.exe) |
@@ -423,6 +432,13 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 **How to avoid this entirely:** sign with an Apple Developer ID and notarize (paid developer account). The fingerprint then stays stable across versions, so upgrades need no re-authorization and Gatekeeper stops prompting. With the current free distribution method, this re-authorization step is unavoidable.
 
 ### Changelog
+
+#### v3.9 (2026-12-09)
+- **Missing-dependency notice is now a startup dialog**: when the launch check finds anything not ready, the app lists the missing items in a dialog with “Install All”; if Homebrew itself is missing it also offers a link to the official site. It prompts once per launch, while the in-window banner keeps showing the live status.
+- **Dependency installation now supports Homebrew mirrors** (official / USTC; bottle-only mirrors are used for prebuilt bottles). When the official source stalls or fails the app switches to the mirror automatically, and the mirror can be pinned in Settings.
+- **Missing Homebrew is handled by guidance**: the banner offers the official site and a copyable install command for you to run in Terminal yourself — the app never runs the install script for you.
+- **LibreOffice detection is now a three-stage probe** (LaunchServices registration → common install paths and PATH → time-limited Spotlight fallback), so non-default install locations are found, with cached results to avoid repeated scans.
+- Each dependency is installed independently: one failure no longer aborts the rest, and the reason is written to the log.
 
 #### v3.8 (2026-12-09)
 - Identified the **actual root cause** of "the wheel stops appearing on Shift-drag after the app has been idle": ad-hoc signing changes the `cdhash` on every build, so the stale TCC Input Monitoring record no longer matches the new signature (`Failed to match existing code requirement ... kTCCServiceListenEvent`). The event tap still gets created and reports itself as enabled, but macOS stops delivering any event to it.
@@ -632,7 +648,9 @@ As a FileConverter flavor running on Windows (**v2.0**, C# WPF), it is built on 
 
 | Version | Package | Platform | Size | Direct link |
 | --- | --- | --- | --- | --- |
-| **3.7** (recommended) | `FileConverter-3.7-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.7/FileConverter-3.7-macOS.zip) |
+| **3.9** (recommended) | `FileConverter-3.9-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
+| 3.8 | `FileConverter-3.8-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
+| 3.7 | `FileConverter-3.7-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.7/FileConverter-3.7-macOS.zip) |
 | 3.4 | `FileConverter-3.4-macOS.zip` | macOS | ~2.9 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.4/FileConverter-3.4-macOS.zip) |
 | 3.3 | `FileConverter-3.3-macOS.zip` | macOS | ~2.9 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.3/FileConverter-3.3-macOS.zip) |
 | 2.0 | `FileConverter-2.0-windows.exe` | Windows | ~170 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v2.0-windows/FileConverter-2.0-windows.exe) |
