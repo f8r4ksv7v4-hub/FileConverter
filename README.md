@@ -92,12 +92,38 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 > 说明：以上步骤出自 [Apple 官方支持文档](https://support.apple.com/zh-cn/guide/mac-help/mchleab3a043/mac) 与 [打开来自身份不明开发者的 Mac App](https://support.apple.com/guide/mac-help/mh40616/mac)。如果你对安全性有任何疑虑，欢迎通过 Issues 反馈，也可以自行检查源码后决定是否使用。
 
+### ⚠️ 升级后需要重新授权（ad-hoc 签名的固有代价）
+
+本应用采用 **ad-hoc 签名**，每次重新构建或发布新版本，App 的签名指纹（`cdhash`）都会变化。macOS 的权限记录是**绑定签名指纹**的，因此升级后原有的 **「输入监控」** 与 **「辅助功能」** 授权会随之失效。
+
+失效时系统设置里看起来**仍然是勾选状态**，但 macOS 已不再把键盘/鼠标事件派发给 App，典型表现是：
+
+- 升级后按住 Shift（或你设置的拖拽修饰键）拖文件，轮盘不出现
+- 鼠标松开后拖拽状态残留，需要重启 App 才恢复
+
+**恢复步骤（三步缺一不可）：**
+
+1. 打开 **「系统设置」→「隐私与安全性」→「输入监控」**，把 FileConverter 的勾选**取消后再重新勾上**（若列表里没有该项，点「+」选择 `/Applications/FileConverter.app`；若有旧记录，用「−」删除后重新添加）
+2. 同样在 **「辅助功能」** 里复查一遍勾选状态
+3. **退出并重新打开 FileConverter**（仅重新勾选不重启、或仅重启不重新勾选都不起作用）
+
+> v3.8 起 App 会做权限一致性自检：若发现事件监听已装好却长期收不到任何事件，会弹窗提示并可直接跳转到「输入监控」设置面板。授权动作本身必须由你手动完成，任何 App 都无法自行恢复。
+
+**彻底免除这一步的方案**：使用 Apple Developer ID 签名并完成公证（需付费开发者账号），签名指纹在版本间保持稳定，升级后无需重新授权，也不会再出现 Gatekeeper 提示。当前免费分发方式下，这一步重新授权是不可避免的。
+
 ### 更新记录
+
+#### v3.8（2026-12-09）
+- 定位「闲置后按住 Shift 拖文件唤不出轮盘」的**真正根因**：ad-hoc 签名每次构建都会改变 `cdhash`，系统 TCC 库中旧的「输入监控」记录与新签名不匹配（系统日志 `Failed to match existing code requirement ... kTCCServiceListenEvent`），于是事件监听可以创建成功、状态也显示已启用，但系统**不再向它派发任何事件**
+- 新增**输入监控权限一致性自检**：当事件监听在位却长期收不到任何事件，且其他来源（轮询 / 后台快照 / 事件流水账）确实读到了真实键鼠输入时，明确提示用户重新勾选「输入监控」并重启 App，并可直接跳转对应设置面板
+- 移除 v3.7 中「监听器每 20 分钟无条件重建」的兜底：该机制针对的是错误假设，无法解决签名错配，且带来额外的后台开销
+- 清理事件监听掩码中的无效位（`tapDisabledByTimeout` / `tapDisabledByUserInput` 左移结果为 0，本来就不会生效），系统关闭监听时的通知处理保持不变
+- 首次安装 / 升级后需要重新授权的原因与三步修复流程已写入 README（见上一节）
 
 #### v3.7（2026-11-06）
 - 根治「闲置一段时间后按住 Shift 拖文件唤不出轮盘」：拖拽触发判定改为多源融合（系统会话级修饰键状态、事件流水账、后台探测快照、HID 层修饰键状态），任一来源确认即可命中，不再依赖单一来源
 - 新增事件流水账：左键按下与修饰键变化在事件到达时立即记账，即使其他来源瞬时失联，也能在拖拽起始那一刻完成判定
-- 全局监听器与事件 tap 每 20 分钟无条件重建，避免系统静默回收权限或禁用导致长时间失效
+- 全局监听器与事件 tap 每 20 分钟无条件重建，避免系统静默回收权限或禁用导致长时间失效（v3.8 已移除：该机制针对错误假设，不解决签名错配）
 - 拖拽探测完全移出主线程：由后台队列产出快照、主线程只读取最新代次，消除跨进程查询阻塞主线程 RunLoop 导致的心跳停摆
 - 修饰键状态增加 HID 层备份读取，补齐会话层偶发丢失 Shift 的缺口
 - 实测：闲置后首次按住 Shift 拖入文件即可稳定唤出轮盘
@@ -378,12 +404,37 @@ The app will be added to the security exceptions and can be opened normally afte
 
 > These steps follow [Apple's official documentation](https://support.apple.com/zh-cn/guide/mac-help/mchleab3a043/mac). If you have any security concerns, feel free to report them via Issues.
 
+### Re-authorize After Every Upgrade (the cost of ad-hoc signing)
+The app is **ad-hoc signed**, so every rebuild or new release changes its code fingerprint (`cdhash`). macOS stores permission grants **bound to that fingerprint**, which means your existing **Input Monitoring** and **Accessibility** grants stop working after an upgrade.
+
+System Settings still shows the checkbox as enabled, but macOS no longer delivers keyboard/mouse events to the app. Typical symptoms:
+
+- Holding Shift (or your configured drag modifier) and dragging files no longer brings up the wheel.
+- Drag state gets stuck after releasing the mouse until the app is relaunched.
+
+**How to restore (all three steps are required):**
+
+1. Open **System Settings → Privacy & Security → Input Monitoring**, **uncheck** FileConverter and **check it again** (if it is missing, click “+” and pick `/Applications/FileConverter.app`; if a stale entry exists, remove it with “−” and add it back).
+2. Do the same sanity check for **Accessibility**.
+3. **Quit and relaunch FileConverter** (re-checking without relaunching, or relaunching without re-checking, will not work).
+
+> Since v3.8 the app self-checks its permission state: if the event tap is installed but has never received a single event, it shows a prompt and can open the Input Monitoring pane directly. The grant itself must be made by you — no app can restore it on its own.
+
+**How to avoid this entirely:** sign with an Apple Developer ID and notarize (paid developer account). The fingerprint then stays stable across versions, so upgrades need no re-authorization and Gatekeeper stops prompting. With the current free distribution method, this re-authorization step is unavoidable.
+
 ### Changelog
+
+#### v3.8 (2026-12-09)
+- Identified the **actual root cause** of "the wheel stops appearing on Shift-drag after the app has been idle": ad-hoc signing changes the `cdhash` on every build, so the stale TCC Input Monitoring record no longer matches the new signature (`Failed to match existing code requirement ... kTCCServiceListenEvent`). The event tap still gets created and reports itself as enabled, but macOS stops delivering any event to it.
+- Added an **Input Monitoring consistency self-check**: when the tap is installed yet has never received any event while other sources (polling, background snapshots, event ledger) do observe real keyboard/mouse input, the app tells the user to re-enable Input Monitoring and relaunch, with a shortcut to the right settings pane.
+- Removed the v3.7 "rebuild the monitors unconditionally every 20 minutes" fallback: it targeted a wrong assumption, cannot fix a signature mismatch, and only added background overhead.
+- Cleaned up invalid bits in the event-tap mask (`tapDisabledByTimeout` / `tapDisabledByUserInput` shift results are 0, so they never took effect); handling of the system's tap-disabled notifications is unchanged.
+- Documented why re-authorization is needed after install/upgrade and the three-step recovery (see the section above).
 
 #### v3.7 (2026-11-06)
 - Root-caused "the wheel does not appear when dragging files with Shift held after a period of idleness": drag detection now fuses multiple sources (session-wide modifier state, an event ledger, background probe snapshots and the HID-level modifier state), so a single confirming source is enough and no longer depends on one channel.
 - Added an event ledger: left-button downs and modifier changes are recorded the moment the event arrives, so the decision still resolves at the instant a drag starts even if other sources drop out momentarily.
-- The global monitor and event tap are rebuilt unconditionally every 20 minutes, so they cannot stay dead for long after the system silently revokes or disables them.
+- The global monitor and event tap are rebuilt unconditionally every 20 minutes, so they cannot stay dead for long after the system silently revokes or disables them (removed in v3.8: it targeted a wrong assumption and cannot fix a signature mismatch).
 - Drag probing is fully off the main thread: a background queue produces snapshots and the main thread only reads the latest generation, removing any chance of a cross-process query blocking the main RunLoop and stalling the heartbeat.
 - Modifier state now also falls back to the HID layer, covering the occasional loss of Shift at the session layer.
 - Verified: after idling, the first Shift-drag reliably brings up the wheel.
