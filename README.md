@@ -113,6 +113,13 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 更新记录
 
+#### v3.10（2026-12-10）
+- **权限自检改为按实际事件判定**：不再用「事件监听装好多久」当判据，改为在零事件观察窗口内统计真实收到的按键事件数，避免刚授权 / 刚重启时被误判为「授权失效」而反复弹窗
+- **权限提示去重记录持久化**：提示状态从内存变量改为写入 `UserDefaults`，并绑定当前可执行文件指纹（`cdhash` + 构建信息），同一构建只提示一次，不再每次启动约 20–40 秒后又弹一次；重新授权导致指纹变化时会自动重新判断
+- **监听被系统关闭后的重建改为统一退避**：原先无上限地反复重新启用事件监听（本机曾出现约每 6 秒一次、累计数百次重启），现改为带退避间隔的重建，并在恢复健康后清除提示记录
+- **收紧「是否收到真实输入」的判定**：不再把修饰键状态计入用户输入，减少把按键残留状态误当真实键鼠事件，从而误判为授权正常
+- 修正输入相关的日志字段与代码注释，便于自查核对
+
 #### v3.9（2026-12-09）
 - **依赖缺失提醒升级为启动弹窗**：启动检测发现依赖未就绪时直接弹窗列出缺失项，可「一键安装」自动补齐；缺 Homebrew 时额外提供官网入口；每个进程只提醒一次，主窗口横幅继续常驻显示状态
 - **依赖安装接入 Homebrew 镜像源**（官方 / 中科大，仅提供预编译包的源只用于 bottle），官方源下载停滞或失败时自动切换到镜像；可在设置面板固定使用某个源
@@ -343,7 +350,8 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 
 | 版本 | 安装包 | 平台 | 大小 | 下载直链 |
 | --- | --- | --- | --- | --- |
-| **3.9**（推荐） | `FileConverter-3.9-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
+| **3.10**（推荐） | `FileConverter-3.10-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
+| 3.9 | `FileConverter-3.9-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
 | 3.8 | `FileConverter-3.8-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
 | 3.7 | `FileConverter-3.7-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.7/FileConverter-3.7-macOS.zip) |
 | 3.4 | `FileConverter-3.4-macOS.zip` | macOS | 约 2.9 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.4/FileConverter-3.4-macOS.zip) |
@@ -432,6 +440,13 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 **How to avoid this entirely:** sign with an Apple Developer ID and notarize (paid developer account). The fingerprint then stays stable across versions, so upgrades need no re-authorization and Gatekeeper stops prompting. With the current free distribution method, this re-authorization step is unavoidable.
 
 ### Changelog
+
+#### v3.10 (2026-12-10)
+- **The permission self-check now counts real events**: instead of using "how long the event tap has been installed" as the criterion, it counts the key events actually received inside a zero-event observation window, so a fresh grant or a fresh relaunch is no longer misreported as "permission lost" with repeated prompts.
+- **The permission prompt record is now persistent**: the flag moved from an in-memory variable into `UserDefaults` and is bound to the current executable fingerprint (`cdhash` + build info), so each build prompts only once instead of prompting again 20–40 seconds after every launch; a fingerprint change caused by re-authorization re-evaluates it automatically.
+- **Tap re-creation after a system disable now backs off**: the app used to re-enable the event tap without limit (observed roughly every 6 seconds locally, hundreds of restarts); it now retries with a backoff interval and clears the prompt record once the tap is healthy again.
+- **Tightened the "did we receive real input" check**: modifier-key state no longer counts as user input, reducing the chance of stale key state being mistaken for real keyboard/mouse events and thus for a working grant.
+- Corrected the input-related log fields and code comments so self-diagnosis is easier.
 
 #### v3.9 (2026-12-09)
 - **Missing-dependency notice is now a startup dialog**: when the launch check finds anything not ready, the app lists the missing items in a dialog with “Install All”; if Homebrew itself is missing it also offers a link to the official site. It prompts once per launch, while the in-window banner keeps showing the live status.
@@ -648,7 +663,8 @@ As a FileConverter flavor running on Windows (**v2.0**, C# WPF), it is built on 
 
 | Version | Package | Platform | Size | Direct link |
 | --- | --- | --- | --- | --- |
-| **3.9** (recommended) | `FileConverter-3.9-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
+| **3.10** (recommended) | `FileConverter-3.10-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
+| 3.9 | `FileConverter-3.9-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
 | 3.8 | `FileConverter-3.8-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
 | 3.7 | `FileConverter-3.7-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.7/FileConverter-3.7-macOS.zip) |
 | 3.4 | `FileConverter-3.4-macOS.zip` | macOS | ~2.9 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.4/FileConverter-3.4-macOS.zip) |
