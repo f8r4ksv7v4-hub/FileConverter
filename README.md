@@ -113,6 +113,14 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 更新记录
 
+#### v3.11.1（2026-12-11）
+- **修正权限自检的核心漏洞**：旧判据是「本次监听实例零事件」，可一旦该实例曾收到过少量事件（例如 2 次），判据就永久失效，自愈与提示双双被绕过——系统已反复撤销监听，应用却不再做任何处理。现改为「监听静默超过 20 秒，且其他输入来源确实读到真实键鼠」才判定异常，不再依赖事件计数是否为零
+- **自愈优先于打扰**：判定异常后先静默重建事件监听（约 1 秒内完成），成功即进入 30 秒观察期重新评估，不再把自己的内部故障直接变成弹窗甩给用户
+- **自愈加装止损**：连续 3 次重建后仍收不到任何事件，判定为「授权本身未生效」，停止重建并只留一行日志，降级为由探针 / 轮询驱动（功能不受影响），避免每次拖拽都无谓重建一次
+- **提示弹窗加功能闸门**：只有「轮盘已连续 10 分钟没有成功拉起过」才提示重新授权。探针路径足以正常弹出轮盘时，监听静默只算内部降级，不再打扰
+- **挂机时不再无谓重建**：健康巡检只在监听零事件时才走重建分支，闲置期间不再周期性重建
+- 启动瞬间监听创建失败也给 3 秒落定时间，避免冷启动连弹；清理失效的旧判定状态字段
+
 #### v3.10（2026-12-10）
 - **权限自检改为按实际事件判定**：不再用「事件监听装好多久」当判据，改为在零事件观察窗口内统计真实收到的按键事件数，避免刚授权 / 刚重启时被误判为「授权失效」而反复弹窗
 - **权限提示去重记录持久化**：提示状态从内存变量改为写入 `UserDefaults`，并绑定当前可执行文件指纹（`cdhash` + 构建信息），同一构建只提示一次，不再每次启动约 20–40 秒后又弹一次；重新授权导致指纹变化时会自动重新判断
@@ -350,7 +358,8 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 
 | 版本 | 安装包 | 平台 | 大小 | 下载直链 |
 | --- | --- | --- | --- | --- |
-| **3.10**（推荐） | `FileConverter-3.10-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
+| **3.11.1**（推荐） | `FileConverter-3.11.1-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.1/FileConverter-3.11.1-macOS.zip) |
+| 3.10 | `FileConverter-3.10-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
 | 3.9 | `FileConverter-3.9-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
 | 3.8 | `FileConverter-3.8-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
 | 3.7 | `FileConverter-3.7-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.7/FileConverter-3.7-macOS.zip) |
@@ -440,6 +449,14 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 **How to avoid this entirely:** sign with an Apple Developer ID and notarize (paid developer account). The fingerprint then stays stable across versions, so upgrades need no re-authorization and Gatekeeper stops prompting. With the current free distribution method, this re-authorization step is unavoidable.
 
 ### Changelog
+
+#### v3.11.1 (2026-12-11)
+- **Fixed the core flaw in permission self-check**: the old rule was "zero events for this listener instance", which becomes permanently dead as soon as the instance has seen a handful of events (e.g. 2). Self-heal and prompting were both bypassed while the system kept revoking the listener. The check now triggers on "listener silent for more than 20s **and** another input source really observed keyboard/mouse activity", no longer depending on an event count being zero
+- **Self-heal before bothering you**: once an anomaly is confirmed the listener is silently rebuilt (within about a second); on success a 30s observation window starts instead of turning an internal fault into a popup
+- **Self-heal with a stop-loss**: after 3 consecutive rebuilds that still receive nothing, the cause is treated as "permission itself is not effective" — rebuilding stops, one log line is written, and the app falls back to probe/poll driven detection with no functional loss
+- **Prompting now requires functional evidence**: the re-authorisation prompt only appears if the wheel has not been shown successfully for 10 minutes. When the probe path still brings up the wheel normally, a silent listener is treated as internal degradation and stays out of your way
+- **No more pointless rebuilds while idle**: the health check only enters the rebuild branch when the listener has zero events
+- Failed tap creation at launch gets 3s to settle before being considered a fault; obsolete judgement state fields removed
 
 #### v3.10 (2026-12-10)
 - **The permission self-check now counts real events**: instead of using "how long the event tap has been installed" as the criterion, it counts the key events actually received inside a zero-event observation window, so a fresh grant or a fresh relaunch is no longer misreported as "permission lost" with repeated prompts.
@@ -663,7 +680,8 @@ As a FileConverter flavor running on Windows (**v2.0**, C# WPF), it is built on 
 
 | Version | Package | Platform | Size | Direct link |
 | --- | --- | --- | --- | --- |
-| **3.10** (recommended) | `FileConverter-3.10-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
+| **3.11.1** (recommended) | `FileConverter-3.11.1-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.1/FileConverter-3.11.1-macOS.zip) |
+| 3.10 | `FileConverter-3.10-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
 | 3.9 | `FileConverter-3.9-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
 | 3.8 | `FileConverter-3.8-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
 | 3.7 | `FileConverter-3.7-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.7/FileConverter-3.7-macOS.zip) |
