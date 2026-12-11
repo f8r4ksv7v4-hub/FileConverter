@@ -113,6 +113,14 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 更新记录
 
+#### v3.11.5（2026-12-11）
+- **修掉周期性「输入监控」误报窗**：旧自检把「其他源读到输入、监听器却静默」判为授权异常，但账本通道与监听器本是同一批输入的两个观察点，等于自己给自己作证。现已剔除该自证通道，只用系统轮询与探针事件作为独立证据
+- **监听器掩码补齐右键 / 中键 / 滚轮**：唤醒器一直在监听 rightMouseDown / otherMouseDown，掩码却不含这些类型，于是「其他源刚有输入、监听器静默」成了必然误判。补齐后右键、中键、滚轮同样会喂给监听器
+- **判定由 tick 计数改为持续时长**：tick 为 0.1 秒/次，旧实现 3 次（约 0.3 秒）就开始重建、20 次（约 2 秒）就够弹窗，等于把一次抖动放大成故障。现在静默门槛 20 秒 → 90 秒，需持续 8 秒才自愈、持续 60 秒且确认真异常才提示
+- **弹窗加硬闸**：仅当「系统明确报未授权」或「监听器自安装以来零事件」才允许弹窗；已授权且已有事件时只做静默自愈，绝不打扰
+- **修复监听器停止时序**：补 `CFRunLoopWakeUp`，消除系统日志中反复出现的 `deadname notification for untracked port` / `not expecting invalidation`
+- **修复日志刷屏**：监听器健康检查原先每个 tick 写一条日志（实测每秒 10 条同样内容、白耗 IO），改为 5 分钟最多一条
+
 #### v3.11.4（2026-12-11）
 - **授权请求改在前台激活时发起**：旧实现由启动流程与后台巡检定时器请求，此时进程不是活跃前台应用，macOS 会把授权框排进队列，等 App 再次被激活才显示——表现为「打开时不弹、该弹时不在、等好几分钟才弹」。现统一收口到 `applicationDidBecomeActive`，先 `NSApp.activate` 再请求
 - **新增全局请求节流**：实测 40 分钟内启动 9 次、向系统发出 6 次授权请求，系统对同一应用的输入监控请求串行排队，多发请求把弹窗越推越后。现在无论成败都落盘时间戳，30 分钟内最多请求一次
@@ -364,7 +372,8 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 
 | 版本 | 安装包 | 平台 | 大小 | 下载直链 |
 | --- | --- | --- | --- | --- |
-| **3.11.4**（推荐） | `FileConverter-3.11.4-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
+| **3.11.5**（推荐） | `FileConverter-3.11.5-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
+| 3.11.4 | `FileConverter-3.11.4-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
 | 3.10 | `FileConverter-3.10-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
 | 3.9 | `FileConverter-3.9-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
 | 3.8 | `FileConverter-3.8-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
@@ -455,6 +464,14 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 **How to avoid this entirely:** sign with an Apple Developer ID and notarize (paid developer account). The fingerprint then stays stable across versions, so upgrades need no re-authorization and Gatekeeper stops prompting. With the current free distribution method, this re-authorization step is unavoidable.
 
 ### Changelog
+
+#### v3.11.5 (2026-12-11)
+- Fixed the recurring "Input Monitoring" false prompt: the self-check treated "other source saw input, listener silent" as a permission failure, but the ledger channel and the listener observe the same input and cannot vouch for each other. Ledger evidence removed; only system polling and probe events count.
+- Listener mask now covers right / middle mouse buttons and the scroll wheel: the wake monitor listened to rightMouseDown / otherMouseDown while the tap mask omitted them, so "other source active, listener silent" was guaranteed. Right-clicks, middle-clicks and scrolling now feed the tap as well.
+- Verdict switched from tick counting to elapsed time: ticks are 0.1s, so 3 ticks (~0.3s) triggered a rebuild and 20 ticks (~2s) were enough to prompt, inflating one hiccup into a fault. Silent window 20s -> 90s; self-heal needs 8s, prompting needs 60s plus a confirmed failure.
+- Hard gate before prompting: only "system reports unauthorised" or "listener has zero events since install" may prompt. Authorised with events means silent self-heal only.
+- Fixed listener teardown ordering (`CFRunLoopWakeUp`), removing repeated `deadname notification for untracked port` / `not expecting invalidation` in system logs.
+- Fixed log flooding: the tap health check wrote one line per tick (10 identical lines per second); now at most one line per 5 minutes.
 
 #### v3.11.4 (2026-12-11)
 - **Permission is now requested when the app becomes active**: previously it was requested from the launch path and a background health-check timer, when the process was not the active foreground app. macOS queues the TCC dialog in that case and only shows it once the app is activated — which is exactly why the prompt appeared minutes late (or not at all on launch). Requests are now centralised in `applicationDidBecomeActive`, after `NSApp.activate`
@@ -692,7 +709,8 @@ As a FileConverter flavor running on Windows (**v2.0**, C# WPF), it is built on 
 
 | Version | Package | Platform | Size | Direct link |
 | --- | --- | --- | --- | --- |
-| **3.11.4** (recommended) | `FileConverter-3.11.4-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
+| **3.11.5** (recommended) | `FileConverter-3.11.5-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
+| 3.11.4 | `FileConverter-3.11.4-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
 | 3.10 | `FileConverter-3.10-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
 | 3.9 | `FileConverter-3.9-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
 | 3.8 | `FileConverter-3.8-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
