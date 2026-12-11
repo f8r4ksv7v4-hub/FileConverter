@@ -113,6 +113,12 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 更新记录
 
+#### v3.11.4（2026-12-11）
+- **授权请求改在前台激活时发起**：旧实现由启动流程与后台巡检定时器请求，此时进程不是活跃前台应用，macOS 会把授权框排进队列，等 App 再次被激活才显示——表现为「打开时不弹、该弹时不在、等好几分钟才弹」。现统一收口到 `applicationDidBecomeActive`，先 `NSApp.activate` 再请求
+- **新增全局请求节流**：实测 40 分钟内启动 9 次、向系统发出 6 次授权请求，系统对同一应用的输入监控请求串行排队，多发请求把弹窗越推越后。现在无论成败都落盘时间戳，30 分钟内最多请求一次
+- **修复止损计数失效**：用于「反复撤销就停止重建」的计数在每次重建监听时被清零，阈值 8 永远到不了（实测 restarts 涨到 14、stalls 恒为 2~3）。改为独立计数，未授权下累计 3 次撤销即停止重试
+- 未授权期间停止监听重建，轮盘交由探针 / 轮询路径维持
+
 #### v3.11.1（2026-12-11）
 - **修正权限自检的核心漏洞**：旧判据是「本次监听实例零事件」，可一旦该实例曾收到过少量事件（例如 2 次），判据就永久失效，自愈与提示双双被绕过——系统已反复撤销监听，应用却不再做任何处理。现改为「监听静默超过 20 秒，且其他输入来源确实读到真实键鼠」才判定异常，不再依赖事件计数是否为零
 - **自愈优先于打扰**：判定异常后先静默重建事件监听（约 1 秒内完成），成功即进入 30 秒观察期重新评估，不再把自己的内部故障直接变成弹窗甩给用户
@@ -359,7 +365,6 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 | 版本 | 安装包 | 平台 | 大小 | 下载直链 |
 | --- | --- | --- | --- | --- |
 | **3.11.4**（推荐） | `FileConverter-3.11.4-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
-| ~~3.11.1~~（已废弃） | `FileConverter-3.11.1-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.1/FileConverter-3.11.1-macOS.zip) |
 | 3.10 | `FileConverter-3.10-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
 | 3.9 | `FileConverter-3.9-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
 | 3.8 | `FileConverter-3.8-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
@@ -450,6 +455,12 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 **How to avoid this entirely:** sign with an Apple Developer ID and notarize (paid developer account). The fingerprint then stays stable across versions, so upgrades need no re-authorization and Gatekeeper stops prompting. With the current free distribution method, this re-authorization step is unavoidable.
 
 ### Changelog
+
+#### v3.11.4 (2026-12-11)
+- **Permission is now requested when the app becomes active**: previously it was requested from the launch path and a background health-check timer, when the process was not the active foreground app. macOS queues the TCC dialog in that case and only shows it once the app is activated — which is exactly why the prompt appeared minutes late (or not at all on launch). Requests are now centralised in `applicationDidBecomeActive`, after `NSApp.activate`
+- **Global request throttling**: measured 9 launches and 6 permission requests within 40 minutes. TCC serialises input-monitoring requests per app, so each extra request pushes the dialog further back. A timestamp is now persisted regardless of outcome, allowing at most one request per 30 minutes
+- **Fixed a broken stop-loss counter**: the counter supposed to stop re-enabling after repeated revocations was reset every time the tap was rebuilt, so it never reached the threshold of 8 (observed restarts=14 while stalls stayed at 2–3). It is now an independent counter: after 3 revocations without authorisation, rebuilding stops instead of spinning every 2 seconds
+- While unauthorised, tap rebuilding stops entirely; the wheel keeps working through the probe/poll fallback path
 
 #### v3.11.1 (2026-12-11)
 - **Fixed the core flaw in permission self-check**: the old rule was "zero events for this listener instance", which becomes permanently dead as soon as the instance has seen a handful of events (e.g. 2). Self-heal and prompting were both bypassed while the system kept revoking the listener. The check now triggers on "listener silent for more than 20s **and** another input source really observed keyboard/mouse activity", no longer depending on an event count being zero
@@ -682,7 +693,6 @@ As a FileConverter flavor running on Windows (**v2.0**, C# WPF), it is built on 
 | Version | Package | Platform | Size | Direct link |
 | --- | --- | --- | --- | --- |
 | **3.11.4** (recommended) | `FileConverter-3.11.4-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
-| ~~3.11.1~~ (deprecated) | `FileConverter-3.11.1-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.1/FileConverter-3.11.1-macOS.zip) |
 | 3.10 | `FileConverter-3.10-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
 | 3.9 | `FileConverter-3.9-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
 | 3.8 | `FileConverter-3.8-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.8/FileConverter-3.8-macOS.zip) |
