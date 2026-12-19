@@ -24,7 +24,9 @@ FileConverter 是一款跨平台本地文件转换工具，提供 macOS 原生�
 
 - **English documentation**: [English Documentation](#english-documentation)
 
-**macOS 版**：FileConverter 是一款 macOS 本地文件转换工具，基于 SwiftUI + AppKit 完全原创开发，未借鉴其他同类工具，所有转换均在本地完成，不上传云端，保护你的文件隐私。界面采用原创独特 UI 设计：桌面悬浮小圆点交互，拖入文件即展开紫粉黄三色渐变光晕的圆盘轮盘，磨砂半透明气泡按钮，深色毛玻璃界面——全部视觉与交互均为原创设计，随手即用、细节拉满。
+**macOS 版**：FileConverter 是一款 macOS 本地文件转换工具，基于 SwiftUI + AppKit 完全原创开发，未借鉴其他同类工具，所有转换均在本地完成，不上传云端，保护你的文件隐私。界面采用原创独特 UI 设计：桌面悬浮小圆点交互，拖入文件即展开紫粉黄三色渐变光晕的圆盘轮盘，磨砂半透明气泡按钮，深色毛玻璃界面（v4.0 起在 macOS 26 / 27 上呈现系统原生液态玻璃）——全部视觉与交互均为原创设计，随手即用、细节拉满。
+
+> **v4.0 亮点**：目前「闲置后唤醒 / 挂起恢复」最稳的一版 · 发布以来第一次全面 UI 升级 · 适配 macOS 26 与 macOS 27 的液态玻璃（Liquid Glass）。
 
 **主要功能**：
 
@@ -50,20 +52,43 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 - **操作方式与 Mac 版一致**：拖拽文件到屏幕顶部中央的悬浮轮盘即展开格式圆盘（默认任意拖拽触发，可改为 Shift / Alt / Alt + Shift）；按住 Ctrl 拖拽切换到工具轮盘，松手未投放自动隐藏
 - **托盘常驻 + 右键「发送到」快捷入口**：自包含单文件，无需安装 .NET，Windows 10 / 11 直接运行
 
+### 界面与功能预览
+
+> 以下均为 **v4.0 实机界面**（macOS 27，液态玻璃外观）。v4.0 是项目发布以来的第一次全面 UI 升级，从圆盘、面板到设置页全部重绘。
+
 <p align="center">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-01.jpg" alt="FileConverter 宣传图" width="720">
+  <img src="docs/screenshots/01-wheel-standby.png" alt="待机圆盘" width="480"><br>
+  <sub><b>① 待机圆盘</b> —— 启动即用：桌面上只留一个小圆点，不挡视线、不占 Dock 空间；把文件拖到它上面，圆盘就地展开，松手即开始转换。</sub>
 </p>
 
-### 应用预览
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-02.jpg" alt="功能一览" width="400">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-04.jpg" alt="图片工具演示" width="400">
+  <img src="docs/screenshots/02-wheel-formats.png" alt="格式圆盘" width="440"><br>
+  <sub><b>② 格式圆盘</b> —— 按拖入文件的类型列出全部可转目标格式（PNG / JPEG / HEIC / PDF / GIF …），悬停高亮、松手即转，不必打开任何菜单或对话框。</sub>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-05.jpg" alt="文档转换演示" width="400">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-06.jpg" alt="更多功能等你发现" width="400">
+  <img src="docs/screenshots/03-wheel-image-formats.png" alt="图片格式圆盘" width="520"><br>
+  <sub><b>③ 图片格式圆盘</b> —— 拖入图片时中央直接显示缩略图，环形排列一次性选定的目标格式，另设「单独编辑」入口，可直接进入编辑流程而不必先转换。</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/04-wheel-image-tools.png" alt="图片工具环" width="520"><br>
+  <sub><b>④ 图片工具环</b> —— 圆盘中央显示源文件体积与格式（如图中 6.9 MB · PNG），环绕压缩、元数据、编辑、注释、加背景、裁剪、标记等工具，右下另置逐张输出与返回。</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/05-panel-image-list.png" alt="多图列表与逐张输出" width="400"><br>
+  <sub><b>⑤ 多图列表与逐张输出</b> —— 一次拖入多张图片时列出全部条目（图中 3 张），可「逐张输出」分别设定参数，也可一键「合并」为单个文件。</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/06-panel-markup.png" alt="标记涂黑面板" width="320"><br>
+  <sub><b>⑥ 标记涂黑面板</b> —— 选定遮挡颜色与深浅后直接在图上涂抹，用于遮盖证件号、头像、金额等敏感信息；面板随屏幕自适应缩放，不会超出可视区域。</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/07-panel-merge-sort.png" alt="排序后合并为 PDF" width="320"><br>
+  <sub><b>⑦ 排序后合并为 PDF</b> —— 合并前可拖拽调整文件顺序，随时「增加文件」追加，确认「合并为 PDF」即按当前顺序输出。</sub>
 </p>
 
 ### ⚠️ 首次安装提示（重要）
@@ -112,6 +137,25 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 **彻底免除这一步的方案**：使用 Apple Developer ID 签名并完成公证（需付费开发者账号），签名指纹在版本间保持稳定，升级后无需重新授权，也不会再出现 Gatekeeper 提示。当前免费分发方式下，这一步重新授权是不可避免的。
 
 ### 更新记录
+
+#### v4.0（2026-12-19）
+
+**这一版的三个关键词：闲置唤醒最稳、首次全面 UI 升级、原生液态玻璃。**
+
+- **闲置后唤醒 / 挂起恢复最稳的一版**：把 v3.3 以来的拖拽唤醒链路（多源修饰键判定、事件流水账、后台探测快照、HID 层备份读取）与 v3.8–v3.11.5 的权限自检全部收口，长时间闲置、系统休眠唤醒、外接显示器插拔后，按住修饰键拖入文件仍能一次唤出轮盘；监听静默改为先自愈、且必须同时满足「系统报未授权」或「监听自安装以来零事件」才允许提示，正常使用时不再打扰
+- **发布以来第一次全面 UI 升级**：圆盘、二级工具环、三级面板、设置页与主窗口全部重绘并统一到同一套材质、留白与动效规范；滑块统一为细瘦条（`SlimSlider`），取消悬停延时，命中即响应
+- **适配 macOS 26 与 macOS 27 的液态玻璃（Liquid Glass）**：macOS 26 及以上调用系统原生 Liquid Glass（SwiftUI `glassEffect`），玻璃本体带淡品牌色调；大面板液态外框使用 `.clear` 级别的真折射，避免被系统衬底压成深色实底
+- **外观升级为四档「材质 × 光晕」**：液态玻璃 + 光晕 / 液态玻璃 无光晕 / 毛玻璃 + 光晕 / 毛玻璃 无光晕，设置页即时切换，主窗口、设置页、轮盘底盘与全部面板同步生效
+- **低版本平滑回退**：macOS 13–25 上选择液态玻璃时按毛玻璃呈现，设置页对应选项下方给出说明，不会出现「选了没变化」
+- **三级面板自适应放大并避让刘海**：面板整体放大、预览优先、功能项滚动可见；所有级别面板统一下移 32pt，顶边落在屏幕可见区内侧，不再被 MacBook 刘海或摄像头模组遮挡，并加入垂直钳制与最小缩放兜底，小屏也不会溢出
+- **音视频格式圆盘改为单圈等距**：11 个格式块沿单圈均匀分布，实测半径、弦长与间隙均不裁切不重叠；视觉与命中区域共用同一套布局参数，点哪儿就是哪儿
+- **图片编辑 / 标记 / 注释 / 打码 / 元数据面板全部重做**：参数滑块与实时预览同屏，标记涂黑支持矩形遮挡、自由划线与橡皮擦涂抹，颜色与深浅可调，面板随屏幕自适应
+- **新增逐张输出与合并排序**：一次拖入多张图片可选「逐张输出」分别设定参数，或进入合并面板拖拽调整顺序、随时增加文件后合并
+- **新增 PPT 多文件合并**：多个 pptx 可合并为一个，采用 OOXML 包级拼装（zip / XML 层），不依赖 PowerPoint 或 Keynote，合并结果经 LibreOffice 转 PDF 验证通过
+- **修复「登录时启动」注册失败**：旧逻辑把 `.notFound(3)` 误判为无需注册，导致登录项从未真正注册；现改为先 `LSRegisterURL` 再按状态注册，并加入自愈与动态路径（应用目录、LibreOffice、开发者目录均不再写死），实测注册后状态由 3 变为 1
+- **拖拽修饰键新增 Command（⌘）**：可选「无 / Shift / Option / Option + Shift / Command」，选中 Command 时给出橙色提示，说明可能与系统快捷键冲突
+- **关于页版本号动态读取**：版本号改为从 Bundle 读取 `CFBundleShortVersionString` 与 `CFBundleVersion`，不再硬编码，本版显示「版本 4.0 (40)」
+- 构建统一为 universal（`x86_64 arm64`）单包，Apple Silicon 与 Intel 共用同一安装包
 
 #### v3.11.5（2026-12-11）
 - **修掉周期性「输入监控」误报窗**：旧自检把「其他源读到输入、监听器却静默」判为授权异常，但账本通道与监听器本是同一批输入的两个观察点，等于自己给自己作证。现已剔除该自证通道，只用系统轮询与探针事件作为独立证据
@@ -237,7 +281,7 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 - 设置修饰键后，普通拖放（如把文件拖进访达、浏览器、聊天窗口等）完全不受影响，只有按住对应修饰键拖入时才会唤起 FileConverter 轮盘；
 - 若保持「无修饰键」，FileConverter 的悬浮轮盘会拦截**所有**拖入其感应区域的文件，可能导致你把文件拖到**其他 App** 时被轮盘截获、无法完成投放（例如拖文件到微信/邮件附件区域却被转换轮盘抢走）。
 
-> **macOS 版**：主窗口 → 设置 → 通用 → 拖拽修饰符 → 转换轮盘，可选 无 / Shift / Option / Option + Shift。
+> **macOS 版**：主窗口 → 设置 → 通用 → 拖拽修饰符 → 转换轮盘，可选 无 / Shift / Option / Option + Shift / Command（⌘，v4.0 新增）。
 > **Windows 版**：设置窗口 → 拖拽修饰符（或托盘右键 → Wheel Trigger…），可选 任意拖拽（无修饰键）/ Shift / Alt / Alt + Shift；按住 **Ctrl** 拖拽可随时切换到工具轮盘。
 
 ### 使用方法
@@ -271,10 +315,10 @@ macOS 版与 Windows 版的操作逻辑一致：**拖入文件 → 在轮盘上�
 ##### 四、拖拽修饰符设置
 
 - 路径：主窗口 → 设置 → 通用 → **拖拽修饰符 → 转换轮盘**
-- 可选：无（默认）/ Shift / Option / Option + Shift
+- 可选：无（默认）/ Shift / Option / Option + Shift / Command（⌘，v4.0 新增；选中时提示可能与系统快捷键冲突）
 - 默认「无」：任何拖拽进入感应区域都会展开轮盘
 - 建议改为 Shift / Option 等修饰键：普通拖放（访达、浏览器、聊天窗口）完全不受影响，只有按住修饰键拖入时才唤起轮盘
-- 同一设置页还可配置界面语言、外观（毛玻璃 / 纯色）、登录时启动、音效反馈、隐藏 Dock 图标；「格式」页可按扩展名（JPG / PNG / WEBP / HEIC / TIFF / BMP / PDF / MP3 / MP4 / DOCX / TXT）单独设置转换质量、是否保留元数据与图片压缩尺寸
+- 同一设置页还可配置界面语言、外观（液态玻璃 / 毛玻璃 × 有光晕 / 无光晕，共四档；液态玻璃需 macOS 26 及以上）、登录时启动、音效反馈、隐藏 Dock 图标；「格式」页可按扩展名（JPG / PNG / WEBP / HEIC / TIFF / BMP / PDF / MP3 / MP4 / DOCX / TXT）单独设置转换质量、是否保留元数据与图片压缩尺寸
 
 ##### 五、输出位置
 
@@ -372,7 +416,8 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 
 | 版本 | 安装包 | 平台 | 大小 | 下载直链 |
 | --- | --- | --- | --- | --- |
-| **3.11.5**（推荐） | `FileConverter-3.11.5-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
+| **4.0**（推荐） | `FileConverter-4.0-macOS.zip` | macOS | 约 3.2 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.0/FileConverter-4.0-macOS.zip) |
+| 3.11.5 | `FileConverter-3.11.5-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
 | 3.11.4 | `FileConverter-3.11.4-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
 | 3.10 | `FileConverter-3.10-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
 | 3.9 | `FileConverter-3.9-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
@@ -386,7 +431,7 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 
 ### 环境要求
 
-- macOS 13 或更高版本（Apple Silicon 或 Intel Mac）
+- macOS 13 或更高版本（Apple Silicon 或 Intel Mac）；液态玻璃外观需 macOS 26 或更高，旧系统自动按毛玻璃呈现
 - Windows 10 / 11（64 位）
 
 ### License
@@ -401,24 +446,45 @@ MIT
 
 FileConverter is a cross-platform file conversion tool with two native builds — macOS (SwiftUI + AppKit) and Windows (C# WPF). All conversions happen entirely on your device: nothing is uploaded to the cloud, so your files stay private.
 
+> **What's new in 4.0**: the most stable build so far for wake-from-idle and resume-from-suspend · the first full UI overhaul since launch · native Liquid Glass on macOS 26 and macOS 27.
+
 > Designed and maintained by **f8r4ksv7v4-hub**. The interface and every interaction are original designs. This repository ships documentation and official installers only — the source code is not public.
 
 - **中文文档**: [中文文档](#中文文档)
 
-### Screenshots
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-01.jpg" alt="FileConverter" width="720">
+  <img src="docs/screenshots/01-wheel-standby.png" alt="Idle wheel" width="480"><br>
+  <sub><b>1. Idle wheel</b> — Ready on launch: a single small dot sits on the desktop, out of the way and out of the Dock. Drag files onto it and the wheel unfolds in place; release to convert.</sub>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-02.jpg" alt="Feature overview" width="400">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-04.jpg" alt="Image tools in action" width="400">
+  <img src="docs/screenshots/02-wheel-formats.png" alt="Format wheel" width="440"><br>
+  <sub><b>2. Format wheel</b> — Lists every target format available for the dragged file type (PNG / JPEG / HEIC / PDF / GIF …). Hover to highlight, release to convert — no menus or dialogs involved.</sub>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-05.jpg" alt="Document conversion demo" width="400">
-  <img src="https://raw.githubusercontent.com/f8r4ksv7v4-hub/FileConverter/main/images/screenshot-06.jpg" alt="More features" width="400">
+  <img src="docs/screenshots/03-wheel-image-formats.png" alt="Image format wheel" width="520"><br>
+  <sub><b>3. Image format wheel</b> — For images the centre shows a live thumbnail, the ring holds the target formats picked in one go, and an "Edit individually" entry jumps straight into editing without converting first.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/04-wheel-image-tools.png" alt="Image tool ring" width="520"><br>
+  <sub><b>4. Image tool ring</b> — The centre shows the source file's size and format (6.9 MB · PNG in the screenshot) while the ring exposes compress, metadata, edit, annotate, add background, crop and markup; per-file output and back sit at the lower right.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/05-panel-image-list.png" alt="Multi-image list and per-file output" width="400"><br>
+  <sub><b>5. Multi-image list & per-file output</b> — Dropping several images lists every item (3 here), so you can run "Per-file output" with individual settings, or merge them into one file in a single step.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/06-panel-markup.png" alt="Markup panel" width="320"><br>
+  <sub><b>6. Markup panel</b> — Pick a redaction colour and strength, then paint directly over the image to hide ID numbers, faces or amounts. Panels scale to fit the screen and never run off the visible area.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/07-panel-merge-sort.png" alt="Sort then merge to PDF" width="320"><br>
+  <sub><b>7. Sort then merge to PDF</b> — Reorder files by dragging before merging, add more at any time, then confirm "Merge to PDF" to output in the order shown.</sub>
 </p>
 
 ### First Launch Notice (Important)
@@ -464,6 +530,25 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 **How to avoid this entirely:** sign with an Apple Developer ID and notarize (paid developer account). The fingerprint then stays stable across versions, so upgrades need no re-authorization and Gatekeeper stops prompting. With the current free distribution method, this re-authorization step is unavoidable.
 
 ### Changelog
+
+#### v4.0 (2026-12-19)
+
+**Three things define this release: the most stable wake-from-idle build so far, the first full UI overhaul since the project launched, and native Liquid Glass.**
+
+- **The most reliable build yet for wake-from-idle / resume-from-suspend**: the whole drag-to-summon chain (multi-source modifier detection, event ledger, background probe snapshots, HID-level fallback) is consolidated with the v3.8–v3.11.5 permission self-checks. After long idle periods, system sleep/wake and external-display hot-plugging, a modifier-held drag still brings the wheel up on the first try. A silent listener now self-heals first, and a prompt is only allowed when the system explicitly reports unauthorised **or** the tap has received zero events since install — no more interruptions in normal use.
+- **The first full UI overhaul since launch**: the wheel, second-level tool rings, third-level panels, Settings and the main window were all redrawn around one material / spacing / motion system; sliders are unified into a slim bar (`SlimSlider`) and hover delays are gone, so a hit responds immediately.
+- **Built for Liquid Glass on macOS 26 and macOS 27**: on macOS 26 and later the app uses the native Liquid Glass (`glassEffect`) with a light brand tint; large panel frames use true `.clear`-level refraction so the system's own backing never flattens them into a dark solid.
+- **Appearance is now four options of material × glow**: Liquid Glass with glow / Liquid Glass without glow / Frosted Glass with glow / Frosted Glass without glow. Switching in Settings applies instantly to the main window, Settings, wheel disc and every panel.
+- **Graceful fallback on older systems**: on macOS 13–25, choosing Liquid Glass renders as Frosted Glass with an inline note, so the option never looks broken.
+- **Third-level panels scale up and clear the notch**: panels are larger, preview-first, with scrollable controls; every panel level is shifted down by 32 pt so its top edge lands inside the visible area and is no longer hidden under the MacBook notch or camera housing, with vertical clamping and a minimum-scale fallback so nothing overflows on small screens.
+- **Audio/video format ring is now a single evenly-spaced circle**: 11 format tiles sit on one ring with measured radius, chord and gap that neither clip nor overlap; the drawing and the hit-testing share the same layout constants, so what you see is what you hit.
+- **Image edit / markup / annotate / redact / metadata panels rebuilt**: parameter sliders and live preview share one screen; redaction covers rectangle blocks, freehand strokes and an eraser, with adjustable colour and strength, and panels adapt to the screen.
+- **New per-file output and merge sorting**: dropping several images lets you run "Per-file output" with individual settings, or open the merge panel to reorder by dragging, add more files at any time and merge.
+- **New multi-file PPT merge**: several `.pptx` files merge into one via OOXML package-level assembly (zip / XML), with no dependency on PowerPoint or Keynote; output verified by converting to PDF with LibreOffice.
+- **Fixed "Launch at login" never registering**: the old code treated `.notFound(3)` as "nothing to do", so the login item was never registered at all. It now calls `LSRegisterURL` first, registers whenever the status is not enabled, self-heals, and resolves the app directory, LibreOffice path and developer directory dynamically instead of hard-coding them (status observed going from 3 to 1).
+- **Command (⌘) added as a drag modifier**: choose none / Shift / Option / Option + Shift / Command; selecting Command shows an orange note about possible conflicts with system shortcuts.
+- **About panel reads the version dynamically**: `CFBundleShortVersionString` and `CFBundleVersion` come straight from the bundle instead of being hard-coded (this build shows "Version 4.0 (40)").
+- Universal build (`x86_64 arm64`) in a single package, shared by Apple Silicon and Intel Macs.
 
 #### v3.11.5 (2026-12-11)
 - Fixed the recurring "Input Monitoring" false prompt: the self-check treated "other source saw input, listener silent" as a permission failure, but the ledger channel and the listener observe the same input and cannot vouch for each other. Ledger evidence removed; only system polling and probe events count.
@@ -589,7 +674,7 @@ See [Releases](https://github.com/f8r4ksv7v4-hub/FileConverter/releases) for ear
 - With a modifier configured, ordinary drag-and-drop (e.g. into Finder, browsers, chat apps) is completely unaffected — the wheel only appears when you hold the modifier while dragging;
 - If set to "No modifier", the floating wheel will intercept **every** file dragged through its hotspot, so files may get captured by the wheel instead of being dropped into **other apps** (e.g. attaching files in WeChat / email).
 
-> **macOS**: Main window → Settings → General → Drag Modifier → Conversion Wheel — choose No modifier / Shift / Option / Option + Shift.
+> **macOS**: Main window → Settings → General → Drag Modifier → Conversion Wheel — choose No modifier / Shift / Option / Option + Shift / Command (⌘, new in v4.0).
 > **Windows**: Settings window → Drag Modifier (or tray → Wheel Trigger…) — choose Any drag (no modifier) / Shift / Alt / Alt + Shift; hold **Ctrl** while dragging to switch to the tool wheel.
 
 ### Usage (macOS)
@@ -621,10 +706,10 @@ The macOS and Windows builds follow the same logic: **drag files in → pick a f
 #### 4. Drag Modifier setting
 
 - Path: Main window → Settings → General → **Drag Modifier → Conversion Wheel**
-- Options: No modifier (default) / Shift / Option / Option + Shift
+- Options: No modifier (default) / Shift / Option / Option + Shift / Command (⌘, new in v4.0; the option warns about possible conflicts with system shortcuts)
 - With "No modifier", any drag entering the hotspot expands the wheel.
 - We recommend Shift / Option …: ordinary drag-and-drop (Finder, browsers, chat apps) is unaffected, and the wheel only appears while the modifier is held.
-- The same Settings page also offers language, appearance (glass / solid), launch at login, sound feedback and hide Dock icon. The **Formats** tab sets per-extension options (JPG / PNG / WEBP / HEIC / TIFF / BMP / PDF / MP3 / MP4 / DOCX / TXT) for quality, metadata preservation and image compression size.
+- The same Settings page also offers language, appearance (Liquid Glass or Frosted Glass, each with or without glow — four combinations; Liquid Glass needs macOS 26 or later), launch at login, sound feedback and hide Dock icon. The **Formats** tab sets per-extension options (JPG / PNG / WEBP / HEIC / TIFF / BMP / PDF / MP3 / MP4 / DOCX / TXT) for quality, metadata preservation and image compression size.
 
 #### 5. Output location
 
@@ -709,7 +794,8 @@ As a FileConverter flavor running on Windows (**v2.0**, C# WPF), it is built on 
 
 | Version | Package | Platform | Size | Direct link |
 | --- | --- | --- | --- | --- |
-| **3.11.5** (recommended) | `FileConverter-3.11.5-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
+| **4.0** (recommended) | `FileConverter-4.0-macOS.zip` | macOS | ~3.2 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.0/FileConverter-4.0-macOS.zip) |
+| 3.11.5 | `FileConverter-3.11.5-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
 | 3.11.4 | `FileConverter-3.11.4-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
 | 3.10 | `FileConverter-3.10-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
 | 3.9 | `FileConverter-3.9-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.9/FileConverter-3.9-macOS.zip) |
@@ -723,7 +809,7 @@ All versions and full release notes live on the [Releases](https://github.com/f8
 
 ### Environment Requirements
 
-- macOS 13 or later (Apple Silicon or Intel Mac)
+- macOS 13 or later (Apple Silicon or Intel Mac); the Liquid Glass appearance needs macOS 26 or later and falls back to Frosted Glass on older systems
 - Windows 10 / 11 (64-bit)
 
 ### License
