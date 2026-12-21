@@ -26,7 +26,7 @@ FileConverter 是一款跨平台本地文件转换工具，提供 macOS 原生�
 
 **macOS 版**：FileConverter 是一款 macOS 本地文件转换工具，基于 SwiftUI + AppKit 完全原创开发，未借鉴其他同类工具，所有转换均在本地完成，不上传云端，保护你的文件隐私。界面采用原创独特 UI 设计：桌面悬浮小圆点交互，拖入文件即展开紫粉黄三色渐变光晕的圆盘轮盘，磨砂半透明气泡按钮，深色毛玻璃界面（v4.0 起在 macOS 26 / 27 上呈现系统原生液态玻璃）——全部视觉与交互均为原创设计，随手即用、细节拉满。
 
-> **v4.0 亮点**：目前「闲置后唤醒 / 挂起恢复」最稳的一版 · 发布以来第一次全面 UI 升级 · 适配 macOS 26 与 macOS 27 的液态玻璃（Liquid Glass）。
+> **v4.1 亮点**：唤醒逻辑首次从架构上完全重写（不再是在旧链路上打补丁）· 彻底移除 CGEventTap 事件监听与全部输入监控 / 辅助功能权限申请 · 目前最稳定的一版 · 触感反馈接入全部交互节点 · 界面沿用 v4.0 的全面 UI 升级与 macOS 26 / 27 液态玻璃（Liquid Glass）。
 
 **主要功能**：
 
@@ -54,7 +54,7 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 界面与功能预览
 
-> 以下均为 **v4.0 实机界面**（macOS 27，液态玻璃外观）。v4.0 是项目发布以来的第一次全面 UI 升级，从圆盘、面板到设置页全部重绘。
+> 以下均为 **v4.0 实机界面**（macOS 27，液态玻璃外观）。v4.0 是项目发布以来的第一次全面 UI 升级，从圆盘、面板到设置页全部重绘；v4.1 未改动界面，只重写唤醒逻辑并接入触感反馈，截图与 v4.1 实机一致。
 
 <p align="center">
   <img src="docs/screenshots/01-wheel-standby.png" alt="待机圆盘" width="480"><br>
@@ -117,9 +117,11 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 > 说明：以上步骤出自 [Apple 官方支持文档](https://support.apple.com/zh-cn/guide/mac-help/mchleab3a043/mac) 与 [打开来自身份不明开发者的 Mac App](https://support.apple.com/guide/mac-help/mh40616/mac)。如果你对安全性有任何疑虑，欢迎通过 Issues 反馈，也可以自行检查源码后决定是否使用。
 
-### ⚠️ 升级后需要重新授权（ad-hoc 签名的固有代价）
+### ⚠️ 升级后需要重新授权（仅适用于 v4.0 及更早版本）
 
-本应用采用 **ad-hoc 签名**，每次重新构建或发布新版本，App 的签名指纹（`cdhash`）都会变化。macOS 的权限记录是**绑定签名指纹**的，因此升级后原有的 **「输入监控」** 与 **「辅助功能」** 授权会随之失效。
+> **v4.1 起不再需要这一步**：v4.1 完全重写了唤醒逻辑，已彻底移除 CGEventTap 事件监听与全部「输入监控」「辅助功能」权限申请，升级后无需重新授权。本节仅作为历史说明保留，供仍在使用 v4.0 及更早版本的用户参考。
+
+在 v4.0 及更早版本中，本应用采用 **ad-hoc 签名**，每次重新构建或发布新版本，App 的签名指纹（`cdhash`）都会变化。macOS 的权限记录是**绑定签名指纹**的，因此升级后原有的 **「输入监控」** 与 **「辅助功能」** 授权会随之失效。
 
 失效时系统设置里看起来**仍然是勾选状态**，但 macOS 已不再把键盘/鼠标事件派发给 App，典型表现是：
 
@@ -138,11 +140,24 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 更新记录
 
+#### v4.1（2026-12-21）
+
+**核心：唤醒逻辑完全重写。** 这是「闲置后唤不出轮盘」问题第一次被从架构上重写解决，而不是在旧链路上一层层打补丁，也是目前最稳定的版本。
+
+- **彻底移除 CGEventTap 与权限依赖**：删除整条事件监听链路，不再申请「输入监控」与「辅助功能」权限；升级后不会再出现系统设置里显示已勾选、实际却收不到事件的假授权状态。
+- **0.07 秒主线程轻量轮询**：改为每 0.07 秒在主线程读一次鼠标位置，只读自身状态，不依赖系统事件派发，CPU 开销可忽略。
+- **顶部居中 150pt 感应区**：光标进入以屏幕顶部中央为圆心、半径 150pt 的感应区后才启动跨进程探测，离开即停止。
+- **修饰键由 `flagsState` 与事件自带 `modifierFlags` 承担**：不再依赖 HID 层或后台快照，判定源从四路收敛为两路，结果一致且可复现。
+- **跨进程探测从常驻 10Hz 改为进区按需启动**：长时间闲置后不再出现「探测被系统静默、自己却以为还活着」的链路失效。
+- **触感反馈接入全部交互节点**：展开 / 收起、格式选中、面板进出、滑块端点、拖拽排序、完成提示均带三档触感（generic / alignment / levelChange），受设置页音效与触感开关控制并带节流。
+- **清理死代码**：移除权限自检、自愈、止损、探测矩阵等历史遗留逻辑及不再使用的状态字段。
+- Universal 构建（`x86_64 arm64`）单一包，Apple Silicon 与 Intel Mac 共用。
+
 #### v4.0（2026-12-19）
 
-**这一版的三个关键词：闲置唤醒最稳、首次全面 UI 升级、原生液态玻璃。**
+**这一版的三个关键词：唤醒链路收口（仍未根治）、首次全面 UI 升级、原生液态玻璃。**
 
-- **闲置后唤醒 / 挂起恢复最稳的一版**：把 v3.3 以来的拖拽唤醒链路（多源修饰键判定、事件流水账、后台探测快照、HID 层备份读取）与 v3.8–v3.11.5 的权限自检全部收口，长时间闲置、系统休眠唤醒、外接显示器插拔后，按住修饰键拖入文件仍能一次唤出轮盘；监听静默改为先自愈、且必须同时满足「系统报未授权」或「监听自安装以来零事件」才允许提示，正常使用时不再打扰
+- **唤醒链路收口（打补丁，非根治）**：把 v3.3 以来的拖拽唤醒链路（多源修饰键判定、事件流水账、后台探测快照、HID 层备份读取）与 v3.8–v3.11.5 的权限自检全部收口；监听静默改为先自愈、且必须同时满足「系统报未授权」或「监听自安装以来零事件」才允许提示，正常使用时不再打扰。这一版降低了权限误报，但唤醒链路仍依赖 CGEventTap 与跨进程常驻探测，长时间闲置后仍可能失效；该问题在 v4.1 通过完全重写唤醒逻辑才真正解决
 - **发布以来第一次全面 UI 升级**：圆盘、二级工具环、三级面板、设置页与主窗口全部重绘并统一到同一套材质、留白与动效规范；滑块统一为细瘦条（`SlimSlider`），取消悬停延时，命中即响应
 - **适配 macOS 26 与 macOS 27 的液态玻璃（Liquid Glass）**：macOS 26 及以上调用系统原生 Liquid Glass（SwiftUI `glassEffect`），玻璃本体带淡品牌色调；大面板液态外框使用 `.clear` 级别的真折射，避免被系统衬底压成深色实底
 - **外观升级为四档「材质 × 光晕」**：液态玻璃 + 光晕 / 液态玻璃 无光晕 / 毛玻璃 + 光晕 / 毛玻璃 无光晕，设置页即时切换，主窗口、设置页、轮盘底盘与全部面板同步生效
@@ -194,19 +209,19 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 - 依赖安装各项独立处理：单项失败不再中断其他项，失败原因写入日志
 
 #### v3.8（2026-12-09）
-- 定位「闲置后按住 Shift 拖文件唤不出轮盘」的**真正根因**：ad-hoc 签名每次构建都会改变 `cdhash`，系统 TCC 库中旧的「输入监控」记录与新签名不匹配（系统日志 `Failed to match existing code requirement ... kTCCServiceListenEvent`），于是事件监听可以创建成功、状态也显示已启用，但系统**不再向它派发任何事件**
+- 当时判断的根因（后续在 v4.1 被证明只是表象之一）：ad-hoc 签名每次构建都会改变 `cdhash`，系统 TCC 库中旧的「输入监控」记录与新签名不匹配（系统日志 `Failed to match existing code requirement ... kTCCServiceListenEvent`），于是事件监听可以创建成功、状态也显示已启用，但系统**不再向它派发任何事件**
 - 新增**输入监控权限一致性自检**：当事件监听在位却长期收不到任何事件，且其他来源（轮询 / 后台快照 / 事件流水账）确实读到了真实键鼠输入时，明确提示用户重新勾选「输入监控」并重启 App，并可直接跳转对应设置面板
 - 移除 v3.7 中「监听器每 20 分钟无条件重建」的兜底：该机制针对的是错误假设，无法解决签名错配，且带来额外的后台开销
 - 清理事件监听掩码中的无效位（`tapDisabledByTimeout` / `tapDisabledByUserInput` 左移结果为 0，本来就不会生效），系统关闭监听时的通知处理保持不变
 - 首次安装 / 升级后需要重新授权的原因与三步修复流程已写入 README（见上一节）
 
 #### v3.7（2026-11-06）
-- 根治「闲置一段时间后按住 Shift 拖文件唤不出轮盘」：拖拽触发判定改为多源融合（系统会话级修饰键状态、事件流水账、后台探测快照、HID 层修饰键状态），任一来源确认即可命中，不再依赖单一来源
+- 针对「闲置一段时间后按住 Shift 拖文件唤不出轮盘」，拖拽触发判定改为多源融合（系统会话级修饰键状态、事件流水账、后台探测快照、HID 层修饰键状态），任一来源确认即可命中，不再依赖单一来源；当时降低了失效概率，但唤醒链路仍依赖 CGEventTap 与跨进程常驻探测，长时间闲置后仍可能失效，问题在 v4.1 才通过完全重写唤醒逻辑解决
 - 新增事件流水账：左键按下与修饰键变化在事件到达时立即记账，即使其他来源瞬时失联，也能在拖拽起始那一刻完成判定
 - 全局监听器与事件 tap 每 20 分钟无条件重建，避免系统静默回收权限或禁用导致长时间失效（v3.8 已移除：该机制针对错误假设，不解决签名错配）
 - 拖拽探测完全移出主线程：由后台队列产出快照、主线程只读取最新代次，消除跨进程查询阻塞主线程 RunLoop 导致的心跳停摆
 - 修饰键状态增加 HID 层备份读取，补齐会话层偶发丢失 Shift 的缺口
-- 实测：闲置后首次按住 Shift 拖入文件即可稳定唤出轮盘
+- 实测（当时）：闲置后首次按住 Shift 拖入文件可以唤出轮盘
 
 #### v3.4（2026-11-01）
 - 修复应用闲置数日后「按住 Shift 拖文件唤不出轮盘」：修饰键状态改用系统会话级实时状态读取，不再依赖只有在应用收到键盘事件时才刷新的进程级缓存（连续运行 4 天实测，旧逻辑下修饰键判定命中率约 0.04%，现为每次拖拽均命中）
@@ -337,7 +352,7 @@ macOS 版与 Windows 版的操作逻辑一致：**拖入文件 → 在轮盘上�
 | 现象 | 处理方式 |
 | --- | --- |
 | 首次打开提示「无法检查恶意软件 / 来自身份不明的开发者」 | 见上文《首次安装提示》，按住 Control 点击图标 → 打开；或系统设置 → 隐私与安全性 → 仍要打开 |
-| 拖拽文件没有出现轮盘 | 确认应用正在运行（主窗口或 Dock 图标）；确认已按住所设置的拖拽修饰键 |
+| 拖拽文件没有出现轮盘 | 确认应用正在运行（主窗口或 Dock 图标）；确认已按住所设置的拖拽修饰键。v4.1 起唤醒不再依赖「输入监控」/「辅助功能」权限，若仍无效请退出后重新打开 App |
 | 音视频压缩或转码失败 | 需要安装 `ffmpeg`，可在依赖检查中一键安装 |
 | 图片转 WebP 失败 | 需要安装 `cwebp` |
 | Office 文档转 PDF / Markdown 效果异常 | 需要安装 LibreOffice（由 headless 引擎驱动高保真转换） |
@@ -416,7 +431,8 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 
 | 版本 | 安装包 | 平台 | 大小 | 下载直链 |
 | --- | --- | --- | --- | --- |
-| **4.0**（推荐） | `FileConverter-4.0-macOS.zip` | macOS | 约 3.2 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.0/FileConverter-4.0-macOS.zip) |
+| **4.1**（推荐） | `FileConverter-4.1-macOS.zip` | macOS | 约 3.3 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.1/FileConverter-4.1-macOS.zip) |
+| 4.0 | `FileConverter-4.0-macOS.zip` | macOS | 约 3.2 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.0/FileConverter-4.0-macOS.zip) |
 | 3.11.5 | `FileConverter-3.11.5-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
 | 3.11.4 | `FileConverter-3.11.4-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
 | 3.10 | `FileConverter-3.10-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
@@ -446,7 +462,7 @@ MIT
 
 FileConverter is a cross-platform file conversion tool with two native builds — macOS (SwiftUI + AppKit) and Windows (C# WPF). All conversions happen entirely on your device: nothing is uploaded to the cloud, so your files stay private.
 
-> **What's new in 4.0**: the most stable build so far for wake-from-idle and resume-from-suspend · the first full UI overhaul since launch · native Liquid Glass on macOS 26 and macOS 27.
+> **What's new in 4.1**: the wake path is rewritten from the ground up instead of patched again · CGEventTap and every Input Monitoring / Accessibility permission request are gone · the most stable build so far · haptics wired into every interaction · the v4.0 UI overhaul and native Liquid Glass on macOS 26 / 27 carry over unchanged.
 
 > Designed and maintained by **f8r4ksv7v4-hub**. The interface and every interaction are original designs. This repository ships documentation and official installers only — the source code is not public.
 
@@ -511,8 +527,11 @@ The app will be added to the security exceptions and can be opened normally afte
 
 > These steps follow [Apple's official documentation](https://support.apple.com/zh-cn/guide/mac-help/mchleab3a043/mac). If you have any security concerns, feel free to report them via Issues.
 
-### Re-authorize After Every Upgrade (the cost of ad-hoc signing)
-The app is **ad-hoc signed**, so every rebuild or new release changes its code fingerprint (`cdhash`). macOS stores permission grants **bound to that fingerprint**, which means your existing **Input Monitoring** and **Accessibility** grants stop working after an upgrade.
+### Re-authorize After Every Upgrade (v4.0 and earlier only)
+
+> **Not needed from v4.1 on**: v4.1 rewrote the wake logic from the ground up and removed CGEventTap together with every **Input Monitoring** and **Accessibility** permission request, so upgrades need no re-authorization. This section is kept for users still on v4.0 or earlier.
+
+On v4.0 and earlier the app is **ad-hoc signed**, so every rebuild or new release changes its code fingerprint (`cdhash`). macOS stores permission grants **bound to that fingerprint**, which means your existing **Input Monitoring** and **Accessibility** grants stop working after an upgrade.
 
 System Settings still shows the checkbox as enabled, but macOS no longer delivers keyboard/mouse events to the app. Typical symptoms:
 
@@ -531,11 +550,24 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 
 ### Changelog
 
+#### v4.1 (2026-12-21)
+
+**The wake path is rewritten, not patched.** This is the first time the "wheel won't come up after idle" problem has been solved by rewriting the architecture rather than layering another fix onto the old chain, and it is the most stable build so far.
+
+- **CGEventTap and the permission chain are gone**: the entire event-listening path was deleted and the app no longer requests **Input Monitoring** or **Accessibility**, so the "checkbox looks enabled but no event ever arrives" fake-grant state can no longer happen after an upgrade.
+- **A 0.07 s lightweight main-thread poll**: instead of relying on system event delivery, the app reads the mouse position on the main thread every 0.07 s, at negligible CPU cost.
+- **A 150 pt hotspot at the top centre**: cross-process probing starts only when the cursor enters the circle of radius 150 pt centred on the top middle of the screen, and stops as soon as it leaves.
+- **Modifier keys come from `flagsState` and the event's own `modifierFlags`**: no HID-level fallback and no background snapshots; two consistent sources replace the previous four.
+- **Cross-process probing changed from a permanent 10 Hz loop to on-demand**: a long idle period can no longer leave behind a probe the system silently disabled while the app still believes it is alive.
+- **Haptics wired into every interaction**: expand / collapse, format selection, panel transitions, slider endpoints, drag reordering and completion each use one of three patterns (generic / alignment / levelChange), gated by the sound-and-haptics setting and throttled.
+- **Dead code removed**: the permission self-check, self-heal, stop-loss and probe matrix of earlier releases are gone, together with the state fields they needed.
+- Universal build (`x86_64 arm64`) in a single package, shared by Apple Silicon and Intel Macs.
+
 #### v4.0 (2026-12-19)
 
-**Three things define this release: the most stable wake-from-idle build so far, the first full UI overhaul since the project launched, and native Liquid Glass.**
+**Three things define this release: a consolidated wake chain, the first full UI overhaul since the project launched, and native Liquid Glass.**
 
-- **The most reliable build yet for wake-from-idle / resume-from-suspend**: the whole drag-to-summon chain (multi-source modifier detection, event ledger, background probe snapshots, HID-level fallback) is consolidated with the v3.8–v3.11.5 permission self-checks. After long idle periods, system sleep/wake and external-display hot-plugging, a modifier-held drag still brings the wheel up on the first try. A silent listener now self-heals first, and a prompt is only allowed when the system explicitly reports unauthorised **or** the tap has received zero events since install — no more interruptions in normal use.
+- **A consolidated wake chain**: the whole drag-to-summon chain (multi-source modifier detection, event ledger, background probe snapshots, HID-level fallback) is consolidated with the v3.8–v3.11.5 permission self-checks. After long idle periods, system sleep/wake and external-display hot-plugging, a modifier-held drag still brings the wheel up on the first try. A silent listener now self-heals first, and a prompt is only allowed when the system explicitly reports unauthorised **or** the tap has received zero events since install — no more interruptions in normal use. This release reduced permission false positives, but summoning still depended on CGEventTap and always-on cross-process probing and could still fail after long idle periods; the problem was solved only in v4.1, by rewriting the wake logic entirely.
 - **The first full UI overhaul since launch**: the wheel, second-level tool rings, third-level panels, Settings and the main window were all redrawn around one material / spacing / motion system; sliders are unified into a slim bar (`SlimSlider`) and hover delays are gone, so a hit responds immediately.
 - **Built for Liquid Glass on macOS 26 and macOS 27**: on macOS 26 and later the app uses the native Liquid Glass (`glassEffect`) with a light brand tint; large panel frames use true `.clear`-level refraction so the system's own backing never flattens them into a dark solid.
 - **Appearance is now four options of material × glow**: Liquid Glass with glow / Liquid Glass without glow / Frosted Glass with glow / Frosted Glass without glow. Switching in Settings applies instantly to the main window, Settings, wheel disc and every panel.
@@ -587,19 +619,19 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 - Each dependency is installed independently: one failure no longer aborts the rest, and the reason is written to the log.
 
 #### v3.8 (2026-12-09)
-- Identified the **actual root cause** of "the wheel stops appearing on Shift-drag after the app has been idle": ad-hoc signing changes the `cdhash` on every build, so the stale TCC Input Monitoring record no longer matches the new signature (`Failed to match existing code requirement ... kTCCServiceListenEvent`). The event tap still gets created and reports itself as enabled, but macOS stops delivering any event to it.
+- Identified what was then believed to be **the root cause** of "the wheel stops appearing on Shift-drag after the app has been idle": ad-hoc signing changes the `cdhash` on every build, so the stale TCC Input Monitoring record no longer matches the new signature (`Failed to match existing code requirement ... kTCCServiceListenEvent`). The event tap still gets created and reports itself as enabled, but macOS stops delivering any event to it.
 - Added an **Input Monitoring consistency self-check**: when the tap is installed yet has never received any event while other sources (polling, background snapshots, event ledger) do observe real keyboard/mouse input, the app tells the user to re-enable Input Monitoring and relaunch, with a shortcut to the right settings pane.
 - Removed the v3.7 "rebuild the monitors unconditionally every 20 minutes" fallback: it targeted a wrong assumption, cannot fix a signature mismatch, and only added background overhead.
 - Cleaned up invalid bits in the event-tap mask (`tapDisabledByTimeout` / `tapDisabledByUserInput` shift results are 0, so they never took effect); handling of the system's tap-disabled notifications is unchanged.
 - Documented why re-authorization is needed after install/upgrade and the three-step recovery (see the section above).
 
 #### v3.7 (2026-11-06)
-- Root-caused "the wheel does not appear when dragging files with Shift held after a period of idleness": drag detection now fuses multiple sources (session-wide modifier state, an event ledger, background probe snapshots and the HID-level modifier state), so a single confirming source is enough and no longer depends on one channel.
+- Addressed "the wheel does not appear when dragging files with Shift held after a period of idleness" (a mitigation, not a cure): drag detection now fuses multiple sources (session-wide modifier state, an event ledger, background probe snapshots and the HID-level modifier state), so a single confirming source is enough and no longer depends on one channel.
 - Added an event ledger: left-button downs and modifier changes are recorded the moment the event arrives, so the decision still resolves at the instant a drag starts even if other sources drop out momentarily.
 - The global monitor and event tap are rebuilt unconditionally every 20 minutes, so they cannot stay dead for long after the system silently revokes or disables them (removed in v3.8: it targeted a wrong assumption and cannot fix a signature mismatch).
 - Drag probing is fully off the main thread: a background queue produces snapshots and the main thread only reads the latest generation, removing any chance of a cross-process query blocking the main RunLoop and stalling the heartbeat.
 - Modifier state now also falls back to the HID layer, covering the occasional loss of Shift at the session layer.
-- Verified: after idling, the first Shift-drag reliably brings up the wheel.
+- Verified at the time: in our own tests, after idling the first Shift-drag brought up the wheel. The underlying chain still relied on CGEventTap and always-on probing, so long idle periods could still break it — solved only in v4.1, which rewrites the wake logic entirely.
 
 #### v3.4 (2026-11-01)
 - Fixed the wheel not appearing when dragging files with Shift held after the app had been idle for a few days: modifier state is now read from the system-wide session state instead of the per-process cache that only refreshes when the app receives keyboard events (measured over a 4-day run, the old check matched about 0.04% of ticks; it now matches on every drag).
@@ -728,7 +760,7 @@ The macOS and Windows builds follow the same logic: **drag files in → pick a f
 | Symptom | What to do |
 | --- | --- |
 | "Apple cannot check it for malicious software" on first launch | See *First Launch Notice* above — Control-click the icon → Open; or System Settings → Privacy & Security → Open Anyway |
-| No wheel appears while dragging | Make sure the app is running (main window or Dock icon) and that you hold the configured drag modifier |
+| No wheel appears while dragging | Make sure the app is running (main window or Dock icon) and that you hold the configured drag modifier. Since v4.1 summoning needs no Input Monitoring / Accessibility grant — if it still fails, quit and relaunch the app |
 | Audio/video conversion fails | Install `ffmpeg` — one-click from the dependency checker |
 | WebP output fails | Install `cwebp` |
 | Office documents convert poorly | Install LibreOffice (drives the high-fidelity headless conversion) |
@@ -794,7 +826,8 @@ As a FileConverter flavor running on Windows (**v2.0**, C# WPF), it is built on 
 
 | Version | Package | Platform | Size | Direct link |
 | --- | --- | --- | --- | --- |
-| **4.0** (recommended) | `FileConverter-4.0-macOS.zip` | macOS | ~3.2 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.0/FileConverter-4.0-macOS.zip) |
+| **4.1** (recommended) | `FileConverter-4.1-macOS.zip` | macOS | ~3.3 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.1/FileConverter-4.1-macOS.zip) |
+| 4.0 | `FileConverter-4.0-macOS.zip` | macOS | ~3.2 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.0/FileConverter-4.0-macOS.zip) |
 | 3.11.5 | `FileConverter-3.11.5-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
 | 3.11.4 | `FileConverter-3.11.4-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
 | 3.10 | `FileConverter-3.10-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.10/FileConverter-3.10-macOS.zip) |
