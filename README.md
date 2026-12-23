@@ -26,7 +26,7 @@ FileConverter 是一款跨平台本地文件转换工具，提供 macOS 原生�
 
 **macOS 版**：FileConverter 是一款 macOS 本地文件转换工具，基于 SwiftUI + AppKit 完全原创开发，未借鉴其他同类工具，所有转换均在本地完成，不上传云端，保护你的文件隐私。界面采用原创独特 UI 设计：桌面悬浮小圆点交互，拖入文件即展开紫粉黄三色渐变光晕的圆盘轮盘，磨砂半透明气泡按钮，深色毛玻璃界面（v4.0 起在 macOS 26 / 27 上呈现系统原生液态玻璃）——全部视觉与交互均为原创设计，随手即用、细节拉满。
 
-> **v4.1 亮点**：唤醒逻辑首次从架构上完全重写（不再是在旧链路上打补丁）· 彻底移除 CGEventTap 事件监听与全部输入监控 / 辅助功能权限申请 · 目前最稳定的一版 · 触感反馈接入全部交互节点 · 界面沿用 v4.0 的全面 UI 升级与 macOS 26 / 27 液态玻璃（Liquid Glass）。
+> **v4.4 亮点**：系统深色模式下的按钮与文字可读性全面修正——新增深色压暗层与深色专用品牌渐变衬底，白字最低对比度从 1.53:1 提升到 4.75:1 · 浅色模式零改动，液态玻璃的通透观感保留 · 唤醒链路沿用 v4.3 的根因修复（进程级单例持有面板与监视器，关闭主窗口不再失效）· 界面与交互沿用 v4.0 的全面 UI 升级与 macOS 26 / 27 液态玻璃（Liquid Glass）。
 
 **主要功能**：
 
@@ -54,7 +54,7 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 界面与功能预览
 
-> 以下均为 **v4.0 实机界面**（macOS 27，液态玻璃外观）。v4.0 是项目发布以来的第一次全面 UI 升级，从圆盘、面板到设置页全部重绘；v4.1 未改动界面，只重写唤醒逻辑并接入触感反馈，截图与 v4.1 实机一致。
+> 以下均为 **v4.0 实机界面**（macOS 27，液态玻璃外观）。v4.0 是项目发布以来的第一次全面 UI 升级，从圆盘、面板到设置页全部重绘；v4.1 未改动界面，只重写唤醒逻辑并接入触感反馈；v4.3 未改动界面，只修复唤醒链路的宿主生命周期问题；v4.4 只调整系统深色模式下按钮与文字的可读性（压暗衬底、渐变降亮），布局、控件位置与浅色模式均与 v4.0 一致，因此截图仍可代表当前外观。
 
 <p align="center">
   <img src="docs/screenshots/01-wheel-standby.png" alt="待机圆盘" width="480"><br>
@@ -119,7 +119,7 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### ⚠️ 升级后需要重新授权（仅适用于 v4.0 及更早版本）
 
-> **v4.1 起不再需要这一步**：v4.1 完全重写了唤醒逻辑，已彻底移除 CGEventTap 事件监听与全部「输入监控」「辅助功能」权限申请，升级后无需重新授权。本节仅作为历史说明保留，供仍在使用 v4.0 及更早版本的用户参考。
+> **v4.1 起不再需要这一步**：v4.1 移除了 CGEventTap 事件监听与全部「输入监控」「辅助功能」权限申请（该链路在 v4.3 进一步精简为纯内存判定），升级后无需重新授权。本节仅作为历史说明保留，供仍在使用 v4.0 及更早版本的用户参考。
 
 在 v4.0 及更早版本中，本应用采用 **ad-hoc 签名**，每次重新构建或发布新版本，App 的签名指纹（`cdhash`）都会变化。macOS 的权限记录是**绑定签名指纹**的，因此升级后原有的 **「输入监控」** 与 **「辅助功能」** 授权会随之失效。
 
@@ -140,9 +140,34 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 
 ### 更新记录
 
+#### v4.4（2026-12-23）
+
+**核心：系统深色模式下的按钮与文字可读性优化，浅色模式零改动。**
+
+- **新增 `GlassDarkScrim` 深色压暗层**：仅在系统处于深色模式时绘制一层低不透明度黑色衬底（液态玻璃 0.30、磨砂玻璃 0.18、`GlassSurface` 玻璃面 0.26、`window` 材质 0.20），只压低透过玻璃看到的背景亮度，不形成不透明纯色块，液态玻璃的通透与折射观感完整保留。
+- **品牌渐变拆出深色专用衬底**：v4.0 的品牌渐变 rgb(0.55, 0.36, 0.96) → rgb(0.94, 0.45, 0.72) → rgb(0.99, 0.79, 0.40) 直接压白字，三段对比度仅为紫 4.23:1、粉 2.68:1、黄 1.53:1，黄端远低于 4.5:1。v4.4 新增同色标、整体降亮的深色渐变（rgb(0.3025, 0.1980, 0.5280) → rgb(0.5170, 0.2475, 0.3960) → rgb(0.5445, 0.4345, 0.2200)），同一白字对比度提升到紫 9.86:1、粉 7.29:1、黄 4.75:1，黄端也越过 4.5:1 门槛。
+- **白字实心控件统一走自适应衬底**：`GlassButtonStyle` 的 prominent 样式、轮盘内全部白字实心按钮、设置页顶部标签胶囊与外观四档选中态，一律改为「浅色用原品牌渐变 / 深色用降亮版本」，浅色下与原设计逐像素一致。
+- **禁用态文字改层级色**：6 处原本写死 `.white` 的禁用态标签改为「禁用时 `.secondary`、可用时 `.white`」，禁用按钮上的白字不再因底材压暗而糊成一片。
+- **格式块选中态与盘面玻璃加深**：格式块选中态深色下改用 `black.opacity(0.62)` 衬底；盘面品牌底色在深色下改为 0.58 品牌浓度叠加 0.26 黑压暗；`ReadableGlassPanel` 深色不透明度整体上调 0.16（封顶 1.0），浅色保持原值。
+- **可读性实测值**：深色禁用按钮底与白字约 5.39:1，深色格式块选中态白字约 13.11:1，均达到 WCAG AA 标准。
+- **浅色模式零改动**：所有新增逻辑都以 `colorScheme == .dark` 为前提，浅色模式的配色、材质与动效与 v4.1 完全一致；深色下仍通过压暗层与折射呈现液态玻璃，不引入纯色实底。
+- Universal 构建（`x86_64 arm64`）单一包，Apple Silicon 与 Intel Mac 共用。
+
+#### v4.3（2026-12-22）
+
+**核心：唤醒问题真正根因定位并修复——宿主对象生命周期。**
+
+- **真正的根因**：唤醒监视器 `GlobalDragMonitor` 的实例被强引用挂在主窗口的 SwiftUI `@State` 上（`ContentView`）。一旦关闭主窗口，承载它的视图即被销毁，监视器与那颗 0.07 秒定时器一起被回收；定时器内部是 `[weak self]`，对象释放后回调拿到 nil 并静默返回，日志里既没有报错也没有崩溃，于是表现为「闲置或关过窗口之后，轮盘再也唤不出来」。v4.1 虽已重写定时器与判定链、断开了 TCC 权限依赖，但没有识别这条宿主生命周期根因，问题依旧存在。
+- **修复方式：进程级单例托管**：`App.swift` 新增 `final class WheelHost`（`static let shared`），提供 `retain(panel:monitor:)` 强持有唤醒面板与监视器；`ContentView.ensurePanel()` 创建面板时把两者交给单例托管，主窗口的关闭与销毁不再影响唤醒链路。
+- **判定链回到纯内存 0.07 秒闸门**：去掉跨进程前置判定，只保留内存内的快速通道闸门加 `CGEventSource.buttonState` 读取真实按键状态，全程零 CGEventTap、零 TCC 权限依赖。
+- **参数固定为容差 0、watchdog 阈值 3.0 秒**：快速唤醒通道不再带容差；闲置判定与看门狗阈值统一为 3.0 秒；`updateFastWakeChannel` 维护 `fastWakeActive` / `fastPressPoint`，`resetDragState` 负责清理快速通道状态。
+- **删除事件流水账的 3 秒自杀逻辑**：导致误判与静默退出的事件流水账判定被整体移除，`polledDown` 与 `recover` 补入 `GlobalDragMonitor.globalLeftButtonDown()` 统一取态。
+- **实机日志验证**：`FAST WAKE ON (inside=1 moved=1 mods=1)` → `SENSOR WAKE` → `DRAG START` → `FAST WAKE OFF (left released)` 全链路按时序出现，0 error / 0 crash。
+- Universal 构建（`x86_64 arm64`）单一包，Apple Silicon 与 Intel Mac 共用。
+
 #### v4.1（2026-12-21）
 
-**核心：唤醒逻辑完全重写。** 这是「闲置后唤不出轮盘」问题第一次被从架构上重写解决，而不是在旧链路上一层层打补丁，也是目前最稳定的版本。
+**核心：唤醒逻辑重写（未根治）。** 这一版把定时器与判定链整体重写，不再在旧链路上层层打补丁，并移除了 CGEventTap 与 TCC 权限依赖；但当时未识别宿主生命周期这一根因，关闭主窗口后唤醒监视器仍会随视图一起被回收而失效——唤醒问题在 v4.3 才真正定位并解决，v4.4 为当前最新、最稳定版本。
 
 - **彻底移除 CGEventTap 与权限依赖**：删除整条事件监听链路，不再申请「输入监控」与「辅助功能」权限；升级后不会再出现系统设置里显示已勾选、实际却收不到事件的假授权状态。
 - **0.07 秒主线程轻量轮询**：改为每 0.07 秒在主线程读一次鼠标位置，只读自身状态，不依赖系统事件派发，CPU 开销可忽略。
@@ -153,11 +178,13 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 - **清理死代码**：移除权限自检、自愈、止损、探测矩阵等历史遗留逻辑及不再使用的状态字段。
 - Universal 构建（`x86_64 arm64`）单一包，Apple Silicon 与 Intel Mac 共用。
 
+- **遗留问题（v4.3 才修掉）**：本版重写解决了权限假授权与探测常驻两类失效，但唤醒监视器仍挂在主窗口视图上，关闭主窗口后整条链路照样失效；唤醒问题在 v4.3 才真正定位并解决，v4.4 为当前最新、最稳定版本。
+
 #### v4.0（2026-12-19）
 
 **这一版的三个关键词：唤醒链路收口（仍未根治）、首次全面 UI 升级、原生液态玻璃。**
 
-- **唤醒链路收口（打补丁，非根治）**：把 v3.3 以来的拖拽唤醒链路（多源修饰键判定、事件流水账、后台探测快照、HID 层备份读取）与 v3.8–v3.11.5 的权限自检全部收口；监听静默改为先自愈、且必须同时满足「系统报未授权」或「监听自安装以来零事件」才允许提示，正常使用时不再打扰。这一版降低了权限误报，但唤醒链路仍依赖 CGEventTap 与跨进程常驻探测，长时间闲置后仍可能失效；该问题在 v4.1 通过完全重写唤醒逻辑才真正解决
+- **唤醒链路收口（打补丁，非根治）**：把 v3.3 以来的拖拽唤醒链路（多源修饰键判定、事件流水账、后台探测快照、HID 层备份读取）与 v3.8–v3.11.5 的权限自检全部收口；监听静默改为先自愈、且必须同时满足「系统报未授权」或「监听自安装以来零事件」才允许提示，正常使用时不再打扰。这一版降低了权限误报，但唤醒链路仍依赖 CGEventTap 与跨进程常驻探测，长时间闲置后仍可能失效；该问题直到 v4.3 定位到宿主对象生命周期根因后才真正解决（v4.4 为当前最稳定版本）
 - **发布以来第一次全面 UI 升级**：圆盘、二级工具环、三级面板、设置页与主窗口全部重绘并统一到同一套材质、留白与动效规范；滑块统一为细瘦条（`SlimSlider`），取消悬停延时，命中即响应
 - **适配 macOS 26 与 macOS 27 的液态玻璃（Liquid Glass）**：macOS 26 及以上调用系统原生 Liquid Glass（SwiftUI `glassEffect`），玻璃本体带淡品牌色调；大面板液态外框使用 `.clear` 级别的真折射，避免被系统衬底压成深色实底
 - **外观升级为四档「材质 × 光晕」**：液态玻璃 + 光晕 / 液态玻璃 无光晕 / 毛玻璃 + 光晕 / 毛玻璃 无光晕，设置页即时切换，主窗口、设置页、轮盘底盘与全部面板同步生效
@@ -216,7 +243,7 @@ macOS 版的文档类转换（如 docx→PDF 高保真排版、Office 文档转 
 - 首次安装 / 升级后需要重新授权的原因与三步修复流程已写入 README（见上一节）
 
 #### v3.7（2026-11-06）
-- 针对「闲置一段时间后按住 Shift 拖文件唤不出轮盘」，拖拽触发判定改为多源融合（系统会话级修饰键状态、事件流水账、后台探测快照、HID 层修饰键状态），任一来源确认即可命中，不再依赖单一来源；当时降低了失效概率，但唤醒链路仍依赖 CGEventTap 与跨进程常驻探测，长时间闲置后仍可能失效，问题在 v4.1 才通过完全重写唤醒逻辑解决
+- 针对「闲置一段时间后按住 Shift 拖文件唤不出轮盘」，拖拽触发判定改为多源融合（系统会话级修饰键状态、事件流水账、后台探测快照、HID 层修饰键状态），任一来源确认即可命中，不再依赖单一来源；当时降低了失效概率，但唤醒链路仍依赖 CGEventTap 与跨进程常驻探测，长时间闲置后仍可能失效；该问题直到 v4.3 定位到宿主对象生命周期根因后才真正解决，v4.4 为当前最稳定版本
 - 新增事件流水账：左键按下与修饰键变化在事件到达时立即记账，即使其他来源瞬时失联，也能在拖拽起始那一刻完成判定
 - 全局监听器与事件 tap 每 20 分钟无条件重建，避免系统静默回收权限或禁用导致长时间失效（v3.8 已移除：该机制针对错误假设，不解决签名错配）
 - 拖拽探测完全移出主线程：由后台队列产出快照、主线程只读取最新代次，消除跨进程查询阻塞主线程 RunLoop 导致的心跳停摆
@@ -431,7 +458,8 @@ Windows 版 v2.0（C# WPF）基于 FileFlipper（MIT 开源协议）融合 Mac �
 
 | 版本 | 安装包 | 平台 | 大小 | 下载直链 |
 | --- | --- | --- | --- | --- |
-| **4.1**（推荐） | `FileConverter-4.1-macOS.zip` | macOS | 约 3.3 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.1/FileConverter-4.1-macOS.zip) |
+| **4.4**（推荐） | `FileConverter-4.4-macOS.zip` | macOS | 约 3.3 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.4/FileConverter-4.4-macOS.zip) |
+| 4.1 | `FileConverter-4.1-macOS.zip` | macOS | 约 3.3 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.1/FileConverter-4.1-macOS.zip) |
 | 4.0 | `FileConverter-4.0-macOS.zip` | macOS | 约 3.2 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.0/FileConverter-4.0-macOS.zip) |
 | 3.11.5 | `FileConverter-3.11.5-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
 | 3.11.4 | `FileConverter-3.11.4-macOS.zip` | macOS | 约 3.0 MB | [下载](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
@@ -462,7 +490,7 @@ MIT
 
 FileConverter is a cross-platform file conversion tool with two native builds — macOS (SwiftUI + AppKit) and Windows (C# WPF). All conversions happen entirely on your device: nothing is uploaded to the cloud, so your files stay private.
 
-> **What's new in 4.1**: the wake path is rewritten from the ground up instead of patched again · CGEventTap and every Input Monitoring / Accessibility permission request are gone · the most stable build so far · haptics wired into every interaction · the v4.0 UI overhaul and native Liquid Glass on macOS 26 / 27 carry over unchanged.
+> **What's new in 4.4**: legibility of buttons and text under the system Dark appearance — a new dark scrim plus a darkened brand gradient for white-on-brand fills lift the lowest white-text contrast from 1.53:1 to 4.75:1 · Light mode is untouched and the Liquid Glass translucency is preserved · the wake path keeps the v4.3 root-cause fix (the panel and monitor are now owned by a process-level singleton, so closing the main window no longer breaks summoning) · the v4.0 UI overhaul and native Liquid Glass on macOS 26 / 27 carry over unchanged.
 
 > Designed and maintained by **f8r4ksv7v4-hub**. The interface and every interaction are original designs. This repository ships documentation and official installers only — the source code is not public.
 
@@ -529,7 +557,7 @@ The app will be added to the security exceptions and can be opened normally afte
 
 ### Re-authorize After Every Upgrade (v4.0 and earlier only)
 
-> **Not needed from v4.1 on**: v4.1 rewrote the wake logic from the ground up and removed CGEventTap together with every **Input Monitoring** and **Accessibility** permission request, so upgrades need no re-authorization. This section is kept for users still on v4.0 or earlier.
+> **Not needed from v4.1 on**: v4.1 removed CGEventTap together with every **Input Monitoring** and **Accessibility** permission request (that path was trimmed further to a pure in-memory check in v4.3), so upgrades need no re-authorization. This section is kept for users still on v4.0 or earlier.
 
 On v4.0 and earlier the app is **ad-hoc signed**, so every rebuild or new release changes its code fingerprint (`cdhash`). macOS stores permission grants **bound to that fingerprint**, which means your existing **Input Monitoring** and **Accessibility** grants stop working after an upgrade.
 
@@ -550,9 +578,34 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 
 ### Changelog
 
+#### v4.4 (2026-12-23)
+
+**Focus: legibility of buttons and text under the system Dark appearance — Light mode is untouched.**
+
+- **New `GlassDarkScrim` layer**: only when the system is in Dark mode does the app draw a low-opacity black backing (Liquid Glass 0.30, Frosted Glass 0.18, `GlassSurface` 0.26, `.window` material 0.20). It lowers the brightness of what shows through the glass instead of turning it into an opaque solid, so the Liquid Glass translucency and refraction are fully kept.
+- **A darkened brand gradient for dark-mode fills**: the v4.0 brand gradient rgb(0.55, 0.36, 0.96) → rgb(0.94, 0.45, 0.72) → rgb(0.99, 0.79, 0.40) put white text at only 4.23:1 / 2.68:1 / 1.53:1 across its three stops, with the yellow end far below 4.5:1. v4.4 adds a same-hue, darker variant (rgb(0.3025, 0.1980, 0.5280) → rgb(0.5170, 0.2475, 0.3960) → rgb(0.5445, 0.4345, 0.2200)) that lifts the same white text to 9.86:1 / 7.29:1 / 4.75:1, so the yellow end clears 4.5:1 as well.
+- **Every white-on-solid control now picks its own backing**: the `GlassButtonStyle` prominent fill, every solid white-text button on the wheel, the Settings tab pills and the four appearance-selection states all switch between "original gradient in Light / darkened gradient in Dark". In Light mode nothing changes.
+- **Disabled labels switched to a hierarchy colour**: six labels that were hard-coded to `.white` now use `.secondary` while disabled and `.white` when enabled, so they no longer wash out against a darkened backing.
+- **Darker selection and disc glass**: the selected format tile uses a `black.opacity(0.62)` backing in Dark mode, the disc's brand backing becomes brand at 0.58 plus a 0.26 black scrim, and `ReadableGlassPanel` raises its dark opacity by 0.16 (capped at 1.0); Light mode keeps the original values.
+- **Measured contrast**: a disabled button's backing against white text is about 5.39:1 and the selected format tile's white text about 13.11:1 — both clear WCAG AA.
+- **Light mode untouched**: every addition is gated on `colorScheme == .dark`; colours, materials and motion in Light mode are identical to v4.1, and the dark side still renders glass through the scrim and refraction rather than a flat fill.
+- Universal build (`x86_64 arm64`) in a single package, shared by Apple Silicon and Intel Macs.
+
+#### v4.3 (2026-12-22)
+
+**Focus: the real root cause of the summon problem — the lifetime of the host object.**
+
+- **The actual root cause**: the `GlobalDragMonitor` instance was held by a SwiftUI `@State` on the main window (`ContentView`). Closing the main window destroyed the backing view, taking the monitor and its 0.07 s timer with it; the timer body captures `[weak self]`, so once the object was gone the callback received nil and returned silently — no error, no crash in the log, just a wheel that could never be summoned again after idling or after the window had been closed. v4.1 had rewritten the timer and the decision chain and dropped the TCC dependency, but without spotting this lifetime root cause the problem remained.
+- **The fix — process-level singleton ownership**: `App.swift` gains `final class WheelHost` (`static let shared`) with `retain(panel:monitor:)`, which strongly holds the wake panel and the monitor. `ContentView.ensurePanel()` hands both to the singleton when it builds them, so closing the main window no longer affects the wake path.
+- **The decision chain is back to a pure in-memory 0.07 s gate**: the cross-process pre-check is gone; an in-memory fast-channel gate plus `CGEventSource.buttonState` reads the real button state, with zero CGEventTap and zero TCC permission.
+- **Fixed parameters — zero tolerance, 3.0 s watchdog**: the fast wake channel no longer carries a tolerance, the idle test and the watchdog threshold are both 3.0 s, `updateFastWakeChannel` maintains `fastWakeActive` / `fastPressPoint`, and `resetDragState` clears the fast channel.
+- **The event-ledger "self-destruct after 3 s" logic is deleted**: the ledger verdict that caused false failures and silent exits was removed entirely, and `polledDown` / `recover` now read state through `GlobalDragMonitor.globalLeftButtonDown()`.
+- **Verified in a real run**: `FAST WAKE ON (inside=1 moved=1 mods=1)` → `SENSOR WAKE` → `DRAG START` → `FAST WAKE OFF (left released)` all appear in order, with 0 error / 0 crash.
+- Universal build (`x86_64 arm64`) in a single package, shared by Apple Silicon and Intel Macs.
+
 #### v4.1 (2026-12-21)
 
-**The wake path is rewritten, not patched.** This is the first time the "wheel won't come up after idle" problem has been solved by rewriting the architecture rather than layering another fix onto the old chain, and it is the most stable build so far.
+**The wake path is rewritten — but not yet cured.** This release reworked the timer and the decision chain wholesale instead of adding another patch, and removed the CGEventTap and TCC permission dependency; the lifetime root cause was not identified at the time, though, so closing the main window still tore the monitor down with the view. The problem was only truly located and fixed in v4.3 — v4.4 is the current, most stable build.
 
 - **CGEventTap and the permission chain are gone**: the entire event-listening path was deleted and the app no longer requests **Input Monitoring** or **Accessibility**, so the "checkbox looks enabled but no event ever arrives" fake-grant state can no longer happen after an upgrade.
 - **A 0.07 s lightweight main-thread poll**: instead of relying on system event delivery, the app reads the mouse position on the main thread every 0.07 s, at negligible CPU cost.
@@ -563,11 +616,13 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 - **Dead code removed**: the permission self-check, self-heal, stop-loss and probe matrix of earlier releases are gone, together with the state fields they needed.
 - Universal build (`x86_64 arm64`) in a single package, shared by Apple Silicon and Intel Macs.
 
+- **Leftover issue (fixed only in v4.3)**: this release cured two failure classes — the fake permission grant and the always-on probe — but the wake monitor still hung off a main-window view, so closing that window broke the chain again. The problem was only truly located and fixed in v4.3; v4.4 is the current, most stable build.
+
 #### v4.0 (2026-12-19)
 
 **Three things define this release: a consolidated wake chain, the first full UI overhaul since the project launched, and native Liquid Glass.**
 
-- **A consolidated wake chain**: the whole drag-to-summon chain (multi-source modifier detection, event ledger, background probe snapshots, HID-level fallback) is consolidated with the v3.8–v3.11.5 permission self-checks. After long idle periods, system sleep/wake and external-display hot-plugging, a modifier-held drag still brings the wheel up on the first try. A silent listener now self-heals first, and a prompt is only allowed when the system explicitly reports unauthorised **or** the tap has received zero events since install — no more interruptions in normal use. This release reduced permission false positives, but summoning still depended on CGEventTap and always-on cross-process probing and could still fail after long idle periods; the problem was solved only in v4.1, by rewriting the wake logic entirely.
+- **A consolidated wake chain**: the whole drag-to-summon chain (multi-source modifier detection, event ledger, background probe snapshots, HID-level fallback) is consolidated with the v3.8–v3.11.5 permission self-checks. After long idle periods, system sleep/wake and external-display hot-plugging, a modifier-held drag still brings the wheel up on the first try. A silent listener now self-heals first, and a prompt is only allowed when the system explicitly reports unauthorised **or** the tap has received zero events since install — no more interruptions in normal use. This release reduced permission false positives, but summoning still depended on CGEventTap and always-on cross-process probing and could still fail after long idle periods; the problem was only truly solved in v4.3, once the host-object lifetime root cause was found (v4.4 is the current most stable build).
 - **The first full UI overhaul since launch**: the wheel, second-level tool rings, third-level panels, Settings and the main window were all redrawn around one material / spacing / motion system; sliders are unified into a slim bar (`SlimSlider`) and hover delays are gone, so a hit responds immediately.
 - **Built for Liquid Glass on macOS 26 and macOS 27**: on macOS 26 and later the app uses the native Liquid Glass (`glassEffect`) with a light brand tint; large panel frames use true `.clear`-level refraction so the system's own backing never flattens them into a dark solid.
 - **Appearance is now four options of material × glow**: Liquid Glass with glow / Liquid Glass without glow / Frosted Glass with glow / Frosted Glass without glow. Switching in Settings applies instantly to the main window, Settings, wheel disc and every panel.
@@ -631,7 +686,7 @@ System Settings still shows the checkbox as enabled, but macOS no longer deliver
 - The global monitor and event tap are rebuilt unconditionally every 20 minutes, so they cannot stay dead for long after the system silently revokes or disables them (removed in v3.8: it targeted a wrong assumption and cannot fix a signature mismatch).
 - Drag probing is fully off the main thread: a background queue produces snapshots and the main thread only reads the latest generation, removing any chance of a cross-process query blocking the main RunLoop and stalling the heartbeat.
 - Modifier state now also falls back to the HID layer, covering the occasional loss of Shift at the session layer.
-- Verified at the time: in our own tests, after idling the first Shift-drag brought up the wheel. The underlying chain still relied on CGEventTap and always-on probing, so long idle periods could still break it — solved only in v4.1, which rewrites the wake logic entirely.
+- Verified at the time: in our own tests, after idling the first Shift-drag brought up the wheel. The underlying chain still relied on CGEventTap and always-on probing, so long idle periods could still break it — only truly solved in v4.3, once the host-object lifetime root cause was found (v4.4 is the current most stable build).
 
 #### v3.4 (2026-11-01)
 - Fixed the wheel not appearing when dragging files with Shift held after the app had been idle for a few days: modifier state is now read from the system-wide session state instead of the per-process cache that only refreshes when the app receives keyboard events (measured over a 4-day run, the old check matched about 0.04% of ticks; it now matches on every drag).
@@ -826,7 +881,8 @@ As a FileConverter flavor running on Windows (**v2.0**, C# WPF), it is built on 
 
 | Version | Package | Platform | Size | Direct link |
 | --- | --- | --- | --- | --- |
-| **4.1** (recommended) | `FileConverter-4.1-macOS.zip` | macOS | ~3.3 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.1/FileConverter-4.1-macOS.zip) |
+| **4.4** (recommended) | `FileConverter-4.4-macOS.zip` | macOS | ~3.3 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.4/FileConverter-4.4-macOS.zip) |
+| 4.1 | `FileConverter-4.1-macOS.zip` | macOS | ~3.3 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.1/FileConverter-4.1-macOS.zip) |
 | 4.0 | `FileConverter-4.0-macOS.zip` | macOS | ~3.2 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v4.0/FileConverter-4.0-macOS.zip) |
 | 3.11.5 | `FileConverter-3.11.5-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.5/FileConverter-3.11.5-macOS.zip) |
 | 3.11.4 | `FileConverter-3.11.4-macOS.zip` | macOS | ~3.0 MB | [Download](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/download/v3.11.4/FileConverter-3.11.4-macOS.zip) |
