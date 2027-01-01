@@ -144,7 +144,7 @@ macOS 与 Windows 的操作思路相同：**拖入文件 → 在圆盘上选格�
 ### 安装与首次打开
 
 **macOS**
-1. 从 [Releases](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/latest) 下载 `FileConverter-4.4-macOS.zip`，解压后把 `FileConverter.app` 拖进「应用程序」。
+1. 从 [Releases](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/latest) 下载 `FileConverter-4.9-macOS.zip`，解压后把 `FileConverter.app` 拖进「应用程序」。
 2. 首次打开若提示「无法验证开发者 / 无法检查是否含恶意软件」，这是未做 Apple 付费公证的正常提示，任选一种方式打开：
    - 在「访达」中找到 App，按住 Control 点按（或右键）→「打开」→ 再次点按「打开」。之后系统会记住，可以直接双击。
    - 或打开「系统设置」→「隐私与安全性」，在「安全性」区域点「仍要打开」，输入登录密码确认（该按钮在尝试打开后一小时内可用）。
@@ -184,6 +184,11 @@ python3 -m pip install --user pdf2docx
 ### 更新记录
 
 近期用户可感知的变化，完整历史见 [Releases](https://github.com/f8r4ksv7v4-hub/FileConverter/releases)。
+
+**v4.9**
+- 拖文件唤出圆盘的判定重做：久置不用之后，按住修饰键拖文件依然能唤出圆盘。
+- 松开文件或没按修饰键时不会再误弹，鼠标靠近屏幕顶部也不会反复弹出。
+- 这一版为当前稳定版本，把文件拖到圆盘上即可开始转换。
 
 **v4.4**
 - 系统深色模式下按钮与文字清晰可读，浅色模式完全不变。
@@ -346,7 +351,7 @@ Open with the gear button in the main window.
 ### Installation and first launch
 
 **macOS**
-1. Download `FileConverter-4.4-macOS.zip` from [Releases](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/latest), unzip it and drag `FileConverter.app` into Applications.
+1. Download `FileConverter-4.9-macOS.zip` from [Releases](https://github.com/f8r4ksv7v4-hub/FileConverter/releases/latest), unzip it and drag `FileConverter.app` into Applications.
 2. If macOS says the developer cannot be verified, that is expected for an app without paid notarisation. Either:
    - In Finder, Control-click (or right-click) the app → Open → Open again. macOS remembers the exception and later launches are a normal double-click.
    - Or open System Settings → Privacy & Security, find the Security section and click "Open Anyway", then confirm with your password (available for an hour after a blocked launch).
