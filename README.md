@@ -392,6 +392,11 @@ python3 -m pip install --user pdf2docx
 
 User-visible changes recently; see [Releases](https://github.com/f8r4ksv7v4-hub/FileConverter/releases) for the full history.
 
+**v4.9**
+- The drag-to-summon check is rebuilt: after the app sits idle, a modifier-drag still brings the wheel up.
+- Releasing the file or dragging without the modifier no longer triggers it, and the pointer near the top edge no longer pops it up repeatedly.
+- This is the current stable release; drop a file on the wheel to convert.
+
 **v4.4**
 - Buttons and text are readable in system Dark mode; Light mode is unchanged.
 - The wheel still appears on a modifier-drag after closing the main window or leaving the app idle for hours.
